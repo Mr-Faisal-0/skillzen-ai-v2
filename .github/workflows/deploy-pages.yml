@@ -1,4 +1,4 @@
-name: Deploy Static Showcase to GitHub Pages
+name: Deploy SkillZen AI to GitHub Pages
 
 on:
   push:
@@ -31,15 +31,12 @@ jobs:
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::GitHub Pages is not enabled yet (HTTP $code). Enable Settings -> Pages -> Source: GitHub Actions, then run workflow_dispatch."
+            echo "::notice::GitHub Pages is not enabled yet (HTTP $code)."
           fi
 
-  deploy:
+  build:
     needs: check
     if: needs.check.outputs.enabled == 'true'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -48,11 +45,18 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload docs artifact
+      - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./docs
 
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
