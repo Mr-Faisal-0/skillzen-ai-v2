@@ -3,276 +3,599 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SkillZen AI v2.0 — VTU Internship Recommendation Platform</title>
-  <meta name="description" content="SkillZen AI interactive showcase: AI-powered VTU internship matcher, skill-gap analyzer, learning roadmaps, and application tracker.">
+  <meta name="theme-color" content="#667eea">
+  <meta name="description" content="SkillZen AI - AI-powered internship recommendation and career readiness platform for VTU students">
+  <title>SkillZen AI - Internship Recommendation Platform</title>
+
+  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/animation.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/profile.css">
+
   <style>
-    :root, [data-theme="purple-dream"] {
-      --bg-gradient: linear-gradient(135deg, #0f0c29 0%, #2b235a 50%, #1b173a 100%);
-      --accent: #a78bfa;
-      --accent-glow: rgba(167, 139, 250, 0.35);
-      --grad: linear-gradient(135deg, #667eea 0%, #9f7aea 100%);
-      --glass: rgba(255, 255, 255, 0.08);
-      --glass-2: rgba(255, 255, 255, 0.045);
-      --border: rgba(196, 181, 253, 0.22);
-      --text: #f9f7ff;
-      --muted: rgba(249, 247, 255, 0.72);
-    }
-    [data-theme="midnight-ocean"] {
-      --bg-gradient: linear-gradient(135deg, #06101c 0%, #0d243b 50%, #091829 100%);
-      --accent: #4fc3f7;
-      --accent-glow: rgba(79, 195, 247, 0.35);
-      --grad: linear-gradient(135deg, #1b6ca8 0%, #4fc3f7 100%);
-      --border: rgba(129, 212, 250, 0.24);
-    }
-    [data-theme="obsidian-rose"] {
-      --bg-gradient: linear-gradient(135deg, #140912 0%, #2a1120 48%, #1a0c1b 100%);
-      --accent: #e28fa0;
-      --accent-glow: rgba(226, 143, 160, 0.35);
-      --grad: linear-gradient(135deg, #b84463 0%, #e28fa0 100%);
-      --border: rgba(255, 217, 226, 0.22);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg-gradient);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
-    body::after {
-      content: '';
-      position: fixed;
-      inset: -15%;
-      background:
-        radial-gradient(circle at 20% 25%, var(--accent-glow) 0%, transparent 45%),
-        radial-gradient(circle at 80% 75%, rgba(79, 172, 254, 0.2) 0%, transparent 45%);
-      z-index: -1;
-      pointer-events: none;
-      animation: drift 16s ease-in-out infinite alternate;
-    }
-    @keyframes drift {
-      from { transform: translate3d(0,0,0) scale(1); }
-      to { transform: translate3d(-1.5%, 1.5%, 0) scale(1.04); }
-    }
-    nav {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(12, 8, 24, 0.65);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner {
-      max-width: 1200px; margin: 0 auto; padding: 0.9rem 1.5rem;
-      display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.2rem; color: var(--text); text-decoration: none; }
-    .brand-icon {
-      width: 36px; height: 36px; border-radius: 10px; background: var(--grad);
-      display: grid; place-items: center; font-size: 1rem;
-    }
-    .theme-pills { display: flex; gap: 0.45rem; }
-    .theme-pill {
-      padding: 0.35rem 0.7rem; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--glass); color: var(--text); font-size: 0.78rem; font-weight: 600; cursor: pointer;
-    }
-    .theme-pill.active { background: var(--grad); border-color: transparent; }
-    .container { max-width: 1180px; margin: 0 auto; padding: 3rem 1.5rem; }
-    .hero { text-align: center; margin-bottom: 3rem; }
-    .badge {
-      display: inline-block; padding: 0.4rem 0.95rem; border-radius: 999px;
-      background: var(--glass); border: 1px solid var(--border);
-      color: var(--accent); font-size: 0.85rem; font-weight: 600; margin-bottom: 1.25rem;
-    }
-    h1 { font-size: clamp(2.3rem, 5.5vw, 4rem); font-weight: 800; line-height: 1.1; margin-bottom: 1rem; }
-    .grad-text { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .subtitle { max-width: 720px; margin: 0 auto 2rem; color: var(--muted); font-size: 1.1rem; }
-    .actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-    .btn {
-      padding: 0.85rem 1.65rem; border-radius: 12px; font-weight: 600; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 0.5rem; border: none; cursor: pointer; font-size: 0.95rem;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .btn:hover { transform: translateY(-2px); }
-    .btn-primary { background: var(--grad); color: #fff; box-shadow: 0 8px 26px var(--accent-glow); }
-    .btn-glass { background: var(--glass); color: var(--text); border: 1px solid var(--border); }
-    .card {
-      background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--border);
-      border-radius: 22px; padding: 1.85rem; margin-bottom: 1.5rem;
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; margin: 2.5rem 0; }
-    .chip-group { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 1.25rem; }
-    .chip {
-      padding: 0.45rem 0.85rem; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--glass-2); color: var(--text); font-size: 0.85rem; cursor: pointer; user-select: none;
-      transition: all 0.2s ease;
-    }
-    .chip.selected { background: var(--grad); border-color: transparent; box-shadow: 0 4px 14px var(--accent-glow); }
-    .match-card {
-      background: var(--glass-2); border: 1px solid var(--border); border-radius: 16px;
-      padding: 1.25rem; margin-top: 1rem; transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .match-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .tag { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; margin: 0.2rem; }
-    .tag.ok { background: rgba(79,172,254,0.18); color: #70c1ff; border: 1px solid rgba(79,172,254,0.4); }
-    .tag.miss { background: rgba(245,87,108,0.16); color: #ff8596; border: 1px solid rgba(245,87,108,0.4); }
-    .note-box {
-      padding: 1rem 1.25rem; border-radius: 14px; border-left: 4px solid var(--accent);
-      background: var(--glass-2); font-size: 0.92rem; color: var(--muted);
-    }
-    footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); margin-top: 3rem; }
+    .app-view { display: none; animation: fadeInUp 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    .app-view.active { display: block; }
+    .hero-section { max-width: 1260px; margin: 0 auto; padding: 4rem 1.75rem 3rem; text-align: center; }
+    .hero-pill { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.45rem 1rem; border-radius: 999px; background: var(--glass-bg-primary); border: 1px solid var(--glass-border); color: var(--accent-color); font-size: 0.85rem; font-weight: 600; margin-bottom: 1.5rem; }
+    .hero-title { font-size: clamp(2.4rem, 5.8vw, 4.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 1rem; }
+    .hero-subtitle { font-size: clamp(1.02rem, 2vw, 1.3rem); max-width: 720px; margin: 0 auto 2.1rem; color: var(--text-secondary); }
+    .cta-buttons { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-bottom: 3.25rem; }
+    .live-stats-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1.1rem; max-width: 920px; margin: 0 auto 3.5rem; }
+    .live-stat-box { background: var(--glass-bg-primary); border: 1px solid var(--glass-border); border-radius: 18px; padding: 1.3rem 1rem; backdrop-filter: blur(18px); transition: transform 0.28s ease, border-color 0.28s ease; }
+    .live-stat-box:hover { transform: translateY(-4px); border-color: var(--accent-color); }
+    .live-stat-num { font-size: 2rem; font-weight: 800; color: var(--accent-color); }
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 1.4rem; text-align: left; }
+    .feature-card { background: var(--glass-bg-primary); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 22px; padding: 1.65rem; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease; }
+    .feature-card:hover { transform: translateY(-6px); border-color: var(--accent-color); box-shadow: var(--shadow-lg), var(--shadow-glow); }
+    .feature-icon { width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; background: var(--gradient-primary); color: #fff; font-size: 1.25rem; margin-bottom: 1rem; }
+    .auth-shell { max-width: 520px; margin: 2.5rem auto; padding: 0 1.25rem; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1.4rem; padding: 0.35rem; background: var(--glass-bg-secondary); border-radius: 14px; border: 1px solid var(--glass-border); }
+    .auth-tab { padding: 0.65rem; border-radius: 10px; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; cursor: pointer; transition: all 0.25s ease; }
+    .auth-tab.active { background: var(--gradient-primary); color: #fff; }
+    .wizard-card { max-width: 1120px; margin: 0 auto 2rem; }
+    .wizard-step { display: none; }
+    .wizard-step.active { display: block; animation: fadeInUp 0.32s ease; }
+    .domain-tabs { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 1rem 0; }
+    .domain-tab { padding: 0.5rem 0.95rem; border-radius: 999px; border: 1px solid var(--glass-border); background: var(--glass-bg-secondary); color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+    .domain-tab.active { background: var(--gradient-primary); color: #fff; border-color: transparent; }
+    .subdomain-block { margin-bottom: 1.35rem; }
+    .subdomain-title { font-size: 0.92rem; font-weight: 700; color: var(--accent-color); margin-bottom: 0.55rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1.35rem; margin-top: 1.5rem; }
+    .match-ring { font-size: 1.2rem; font-weight: 800; padding: 0.35rem 0.75rem; border-radius: 999px; background: var(--gradient-primary); color: #fff; white-space: nowrap; }
+    .gap-pill { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; padding: 0.24rem 0.6rem; border-radius: 999px; margin: 0.15rem; }
+    .gap-ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .gap-miss { background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.32); }
+    .portal-modal { position: fixed; inset: 0; background: rgba(8, 5, 20, 0.75); backdrop-filter: blur(8px); z-index: 12000; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
+    .portal-modal-card { width: min(680px, 100%); max-height: 90vh; overflow-y: auto; }
+    .table-wrap { overflow-x: auto; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table.data-table th, table.data-table td { text-align: left; padding: 0.78rem 0.7rem; border-bottom: 1px solid var(--glass-border); }
+    table.data-table th { color: var(--accent-color); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <nav>
-    <div class="nav-inner">
-      <a class="brand" href="#">
-        <span class="brand-icon">🎯</span>
-        <span>SkillZen AI v2.0</span>
+  <nav class="navbar" id="main-navbar">
+    <div class="nav-container">
+      <a href="#home" class="nav-logo" data-route="home">
+        <span class="nav-logo-badge"><i class="fas fa-brain"></i></span>
+        <span>SkillZen AI</span>
       </a>
-      <div class="theme-pills">
-        <button class="theme-pill active" onclick="setTheme('purple-dream', this)">Purple Dream</button>
-        <button class="theme-pill" onclick="setTheme('midnight-ocean', this)">Midnight Ocean</button>
-        <button class="theme-pill" onclick="setTheme('obsidian-rose', this)">Obsidian Rose</button>
+
+      <div class="nav-menu" id="nav-menu">
+        <a href="#home" class="nav-link active" data-route="home">Home</a>
+        <a href="#student-dashboard" class="nav-link" data-route="student-dashboard">Student Dashboard</a>
+        <a href="#student" class="nav-link" data-route="student">Find Internships</a>
+        <a href="#dashboard" class="nav-link" data-route="dashboard">Analytics</a>
+        <a href="#skill-trends" class="nav-link" data-route="skill-trends">Skill Trends</a>
+        <a href="#learning-paths" class="nav-link" data-route="learning-paths">Learning Paths</a>
+        <a href="#applications" class="nav-link" data-route="applications">Applications</a>
+        <a href="#profile" class="nav-link" data-route="profile">Profile</a>
+        <a href="#admin" class="nav-link hidden" id="nav-admin-link" data-route="admin">Admin Console</a>
+      </div>
+
+      <div class="nav-actions">
+        <a href="#login" class="nav-user-pill" id="nav-auth-pill" data-route="login">
+          <i class="fas fa-sign-in-alt"></i>
+          <span>Login</span>
+        </a>
+        <button type="button" class="nav-theme-quick hidden" id="nav-logout-btn" title="Sign out">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+        <button type="button" class="nav-theme-quick" id="theme-toggle" aria-label="Toggle Light/Dark">
+          <i class="fas fa-sun"></i>
+        </button>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle Menu">
+          <i class="fas fa-bars"></i>
+        </button>
       </div>
     </div>
   </nav>
 
-  <main class="container">
-    <section class="hero">
-      <div class="badge">Static GitHub Pages Preview • Full-Stack Flask App Ready for Render</div>
-      <h1>Your Skills. Your Career.<br><span class="grad-text">Matched by AI.</span></h1>
-      <p class="subtitle">
-        SkillZen AI recommends VTU-approved internships using hybrid TF-IDF semantic similarity, CGPA eligibility filtering, interactive gap analysis, learning roadmaps, and full application tracking.
-      </p>
-      <div class="actions">
-        <a href="#live-demo" class="btn btn-primary">Try Interactive Browser Matcher</a>
-        <a href="https://render.com/deploy?repo=https://github.com/Mr-Faisal-0/skillzen-ai-v2" target="_blank" rel="noopener noreferrer" class="btn btn-glass">Deploy Full Flask App on Render</a>
-        <a href="https://github.com/Mr-Faisal-0/skillzen-ai-v2" target="_blank" rel="noopener noreferrer" class="btn btn-glass">View Source on GitHub</a>
+  <main class="main-content">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="app-view active">
+      <div class="hero-section">
+        <div class="hero-pill">
+          <i class="fas fa-sparkles"></i>
+          <span>SkillZen AI v2.0 • VTU Internship &amp; Career Platform</span>
+        </div>
+        <h1 class="hero-title">
+          Your Skills. Your Career.<br>
+          <span class="gradient-text">Matched by AI.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Discover VTU-approved internships across software, AI, cloud, cybersecurity, design, business, healthcare, and engineering — powered by hybrid semantic matching and personalized skill roadmaps.
+        </p>
+
+        <div class="cta-buttons">
+          <a href="#student" class="btn btn-primary" data-route="student">
+            <i class="fas fa-compass"></i> Start Matching Now
+          </a>
+          <a href="#login" class="btn btn-glass" data-route="login">
+            <i class="fas fa-user-check"></i> Student &amp; Admin Login
+          </a>
+          <a href="#learning-paths" class="btn btn-glass" data-route="learning-paths">
+            <i class="fas fa-road"></i> Explore Roadmaps
+          </a>
+        </div>
+
+        <div class="live-stats-strip">
+          <div class="live-stat-box">
+            <div class="live-stat-num" id="home-companies-count">14+</div>
+            <div style="color: var(--text-secondary); font-size: 0.9rem;">VTU Partner Companies</div>
+          </div>
+          <div class="live-stat-box">
+            <div class="live-stat-num" id="home-skills-count">155+</div>
+            <div style="color: var(--text-secondary); font-size: 0.9rem;">Technical, Soft &amp; Lang Skills</div>
+          </div>
+          <div class="live-stat-box">
+            <div class="live-stat-num" id="home-paths-count">15</div>
+            <div style="color: var(--text-secondary); font-size: 0.9rem;">Guided Learning Paths</div>
+          </div>
+          <div class="live-stat-box">
+            <div class="live-stat-num">4</div>
+            <div style="color: var(--text-secondary); font-size: 0.9rem;">Industry Skill Domains</div>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-robot"></i></div>
+            <h3>Hybrid Multi-Domain AI</h3>
+            <p style="color: var(--text-secondary); margin-top: 0.45rem;">Normalizes skill aliases (<code>ReactJS</code> &rarr; <code>React</code>, <code>cpp</code> &rarr; <code>C++</code>) and ranks companies by semantic similarity, technical overlap, and VTU CGPA cutoffs.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-layer-group"></i></div>
+            <h3>Complete Domain Taxonomy</h3>
+            <p style="color: var(--text-secondary); margin-top: 0.45rem;">Covers Software, AI &amp; Data, Cloud, Security &amp; IT, Design &amp; Business Tools, plus Healthcare, Finance &amp; Engineering Trades.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-flask"></i></div>
+            <h3>What-If Skill Simulator</h3>
+            <p style="color: var(--text-secondary); margin-top: 0.45rem;">Test adding high-demand skills interactively to preview score boosts before you commit time to a new roadmap.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-clipboard-check"></i></div>
+            <h3>Dashboard &amp; Tracker</h3>
+            <p style="color: var(--text-secondary); margin-top: 0.45rem;">Track profile completeness, one-click applications, interview statuses, learning milestones, and platform analytics.</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <div class="note-box">
-      <strong>About this GitHub Pages site:</strong> GitHub Pages hosts static HTML/CSS/JS, so this page runs a <strong>client-side browser preview</strong> of the SkillZen AI matching engine. For student authentication, PDF resume skill extraction, database persistence, and the admin console, deploy the Flask backend via the repository's <code>render.yaml</code> blueprint or run <code>python run.py</code> locally.
-    </div>
+    <!-- LOGIN VIEW -->
+    <section id="view-login" class="app-view">
+      <div class="auth-shell">
+        <div class="glass-card liquid-glass">
+          <div style="text-align: center; margin-bottom: 1.5rem;">
+            <span class="nav-logo-badge" style="margin: 0 auto 0.85rem; width: 50px; height: 50px; font-size: 1.25rem;">
+              <i class="fas fa-user-shield"></i>
+            </span>
+            <h1 style="font-size: 1.8rem; font-weight: 800;">Welcome to <span class="gradient-text">SkillZen AI</span></h1>
+            <p style="color: var(--text-secondary); font-size: 0.93rem;">Sign in with your VTU Student Email / USN or authorized Admin Email</p>
+          </div>
 
-    <div class="grid">
-      <div class="card">
-        <h3>Hybrid Semantic AI</h3>
-        <p style="color:var(--muted); margin-top:0.5rem;">Normalizes skill aliases (<code>ReactJS</code> → <code>React</code>, <code>cpp</code> → <code>C++</code>) and scores candidates via TF-IDF cosine similarity + weighted CGPA &amp; skills.</p>
-      </div>
-      <div class="card">
-        <h3>Student Portal &amp; Resume Scan</h3>
-        <p style="color:var(--muted); margin-top:0.5rem;">Authenticated VTU student accounts (USN/Email), profile completeness tracking, avatar uploads, and automatic PDF resume skill extraction.</p>
-      </div>
-      <div class="card">
-        <h3>Roadmaps &amp; Tracker</h3>
-        <p style="color:var(--muted); margin-top:0.5rem;">Interactive learning path step checkboxes synced with student profiles, plus end-to-end application pipeline management.</p>
-      </div>
-    </div>
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+            <button type="button" class="auth-tab" data-auth-tab="register">Create Student Account</button>
+          </div>
 
-    <!-- Interactive Browser Preview -->
-    <section id="live-demo" class="card">
-      <h2 style="margin-bottom:0.4rem;">Interactive Browser Preview</h2>
-      <p style="color:var(--muted); margin-bottom:1.5rem;">Adjust your CGPA and click skills below to preview real-time matching against sample VTU companies:</p>
+          <form id="portal-login-form">
+            <div class="form-group">
+              <label class="form-label">Email or VTU USN</label>
+              <input type="text" id="login-identifier" class="form-input" placeholder="e.g. rahul.sharma@vtu.ac.in or 1RV21CS042" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input type="password" id="login-password" class="form-input" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 0.85rem;">
+              <i class="fas fa-sign-in-alt"></i> Sign In
+            </button>
+            <div style="border-top: 1px solid var(--glass-border); padding-top: 0.9rem; text-align: center;">
+              <button type="button" id="demo-student-btn" class="btn btn-glass" style="width: 100%;">
+                <i class="fas fa-bolt"></i> Quick Demo Student Sign-In (Rahul Sharma)
+              </button>
+              <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.55rem;">
+                Demo Student: <code>rahul.sharma@vtu.ac.in</code> / <code>demo123</code>
+              </p>
+            </div>
+          </form>
 
-      <div style="margin-bottom:1.25rem;">
-        <label style="font-weight:600;">CGPA: <span id="demo-cgpa-val" style="color:var(--accent);">8.0</span></label>
-        <input type="range" id="demo-cgpa" min="5" max="10" step="0.1" value="8.0" style="width:100%; margin-top:0.5rem; accent-color: var(--accent);">
+          <form id="portal-register-form" class="hidden">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <input type="text" id="reg-name" class="form-input" placeholder="Aarav Kumar" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">VTU USN</label>
+                <input type="text" id="reg-usn" class="form-input" placeholder="1BM22CS001">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email *</label>
+              <input type="email" id="reg-email" class="form-input" placeholder="you@vtu.ac.in" required>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label">Branch</label>
+                <input type="text" id="reg-branch" class="form-input" placeholder="Computer Science">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Semester</label>
+                <input type="number" id="reg-semester" class="form-input" min="1" max="8" value="6">
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label">College</label>
+                <input type="text" id="reg-college" class="form-input" placeholder="VTU Affiliated College">
+              </div>
+              <div class="form-group">
+                <label class="form-label">CGPA *</label>
+                <input type="number" id="reg-cgpa" class="form-input" min="0" max="10" step="0.01" value="8.0" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password * (min 6 chars)</label>
+              <input type="password" id="reg-password" class="form-input" minlength="6" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              <i class="fas fa-user-plus"></i> Create Student Account
+            </button>
+          </form>
+        </div>
       </div>
+    </section>
 
-      <div>
-        <strong>Select Your Skills &amp; Languages:</strong>
-        <div class="chip-group" id="demo-skills"></div>
+    <!-- STUDENT DASHBOARD VIEW -->
+    <section id="view-student-dashboard" class="app-view">
+      <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+          <div>
+            <h1 style="font-size: 2rem; font-weight: 800;">Student <span class="gradient-text">Dashboard</span></h1>
+            <p id="sd-subtitle" style="color: var(--text-secondary);">Your personalized matches, application status, and roadmap progress</p>
+          </div>
+          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+            <a href="#student" class="btn btn-primary" data-route="student"><i class="fas fa-search"></i> Run Matcher</a>
+            <a href="#profile" class="btn btn-glass" data-route="profile"><i class="fas fa-user-edit"></i> Edit Profile</a>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="sd-kpis" style="margin-bottom: 1.5rem;"></div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.35rem; margin-bottom: 1.5rem;">
+          <div class="glass-card">
+            <h3 style="margin-bottom: 0.75rem;"><i class="fas fa-chart-pie"></i> Application Pipeline</h3>
+            <div style="height: 240px; position: relative;">
+              <canvas id="sd-pipeline-chart"></canvas>
+            </div>
+          </div>
+          <div class="glass-card">
+            <h3 style="margin-bottom: 0.75rem;"><i class="fas fa-road"></i> Active Learning Roadmaps</h3>
+            <div id="sd-roadmaps-list" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+            <h3><i class="fas fa-star"></i> Top AI Matches For Your Profile</h3>
+            <a href="#student" class="btn btn-sm btn-glass" data-route="student">Customize Skills</a>
+          </div>
+          <div id="sd-top-matches" class="results-grid"></div>
+        </div>
       </div>
+    </section>
 
-      <div id="demo-results"></div>
+    <!-- FIND INTERNSHIPS (4-STEP AI MATCHER) VIEW -->
+    <section id="view-student" class="app-view">
+      <div class="container">
+        <div style="text-align: center; margin-bottom: 1.75rem;">
+          <h1 style="font-size: 2.2rem; font-weight: 800;">Find Your Perfect <span class="gradient-text">VTU Internship</span></h1>
+          <p style="color: var(--text-secondary);">Complete the 4-step skill profile to rank opportunities using our multi-domain AI matcher</p>
+        </div>
+
+        <div class="wizard-card glass-card">
+          <div class="progress-bar" id="wizard-progress">
+            <div class="progress-step active" data-step="1"><div class="progress-step-circle">1</div><div class="progress-step-label">Academics</div></div>
+            <div class="progress-step" data-step="2"><div class="progress-step-circle">2</div><div class="progress-step-label">Languages</div></div>
+            <div class="progress-step" data-step="3"><div class="progress-step-circle">3</div><div class="progress-step-label">Technical Skills</div></div>
+            <div class="progress-step" data-step="4"><div class="progress-step-circle">4</div><div class="progress-step-label">Soft Skills</div></div>
+          </div>
+
+          <div class="wizard-step active" id="wiz-step-1">
+            <h3 style="margin-bottom: 1rem;">Step 1: Academic Score &amp; Preferences</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.15rem;">
+              <div class="form-group">
+                <label class="form-label">Current CGPA: <strong id="wiz-cgpa-val" style="color: var(--accent-color);">8.0</strong></label>
+                <div class="range-slider"><input type="range" id="wiz-cgpa" min="4.0" max="10.0" step="0.1" value="8.0"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Latest SGPA: <strong id="wiz-sgpa-val" style="color: var(--accent-color);">8.2</strong></label>
+                <div class="range-slider"><input type="range" id="wiz-sgpa" min="4.0" max="10.0" step="0.1" value="8.2"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Preferred Location</label>
+                <select id="wiz-location" class="form-input">
+                  <option value="Any">Any Location</option>
+                  <option value="Bangalore">Bangalore</option>
+                  <option value="Hyderabad">Hyderabad</option>
+                  <option value="Pune">Pune</option>
+                  <option value="Chennai">Chennai</option>
+                  <option value="Remote">Remote</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Minimum Monthly Stipend (₹)</label>
+                <input type="number" id="wiz-stipend" class="form-input" min="0" step="2000" value="0" placeholder="e.g. 15000">
+              </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 1rem;">
+              <button type="button" class="btn btn-primary" id="wiz-next-1">Next: Languages <i class="fas fa-arrow-right"></i></button>
+            </div>
+          </div>
+
+          <div class="wizard-step" id="wiz-step-2">
+            <h3 style="margin-bottom: 0.4rem;">Step 2: Programming Languages</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.9rem;">Select all programming &amp; scripting languages you know (25 options)</p>
+            <div class="skill-grid" id="wiz-lang-grid"></div>
+            <div style="display: flex; justify-content: space-between; margin-top: 1.25rem;">
+              <button type="button" class="btn btn-glass" id="wiz-prev-2"><i class="fas fa-arrow-left"></i> Back</button>
+              <button type="button" class="btn btn-primary" id="wiz-next-2">Next: Technical Skills <i class="fas fa-arrow-right"></i></button>
+            </div>
+          </div>
+
+          <div class="wizard-step" id="wiz-step-3">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+              <div>
+                <h3>Step 3: Technical &amp; Domain Skills</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Browse across Software/AI, Cloud/Security, Design/Business, and Industry skills</p>
+              </div>
+              <input type="text" id="wiz-skill-search" class="form-input" placeholder="Filter skills..." style="max-width: 240px;">
+            </div>
+            <div class="domain-tabs" id="wiz-domain-tabs"></div>
+            <div id="wiz-tech-container"></div>
+            <div style="display: flex; justify-content: space-between; margin-top: 1.25rem;">
+              <button type="button" class="btn btn-glass" id="wiz-prev-3"><i class="fas fa-arrow-left"></i> Back</button>
+              <button type="button" class="btn btn-primary" id="wiz-next-3">Next: Soft Skills <i class="fas fa-arrow-right"></i></button>
+            </div>
+          </div>
+
+          <div class="wizard-step" id="wiz-step-4">
+            <h3 style="margin-bottom: 0.4rem;">Step 4: Non-Technical &amp; Workplace Skills</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.9rem;">Select communication, leadership, and domain-readiness traits (28 options)</p>
+            <div class="skill-grid" id="wiz-soft-grid"></div>
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.35rem;">
+              <button type="button" class="btn btn-glass" id="wiz-prev-4"><i class="fas fa-arrow-left"></i> Back</button>
+              <div style="display: flex; gap: 0.65rem;">
+                <button type="button" class="btn btn-outline" id="wiz-reset-btn"><i class="fas fa-redo"></i> Reset</button>
+                <button type="button" class="btn btn-primary" id="wiz-submit-btn"><i class="fas fa-magic"></i> Find Matching Internships</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="wiz-results-section" class="hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 1rem;">
+            <div>
+              <h2>AI Internship <span class="gradient-text">Recommendations</span></h2>
+              <p id="wiz-results-meta" style="color: var(--text-secondary); font-size: 0.9rem;"></p>
+            </div>
+            <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-glass" id="open-simulator-btn"><i class="fas fa-flask"></i> What-If Simulator</button>
+              <label style="display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text-secondary); font-size: 0.9rem;">
+                <input type="checkbox" id="filter-eligible-only"> Eligible Only
+              </label>
+            </div>
+          </div>
+          <div id="wiz-results-grid" class="results-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLATFORM ANALYTICS VIEW -->
+    <section id="view-dashboard" class="app-view">
+      <div class="container">
+        <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.35rem;">Platform <span class="gradient-text">Analytics</span></h1>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Real-time company demand, skill supply insights, and placement readiness metrics</p>
+        <div class="stats-grid" id="analytics-kpis" style="margin-bottom: 1.5rem;"></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.35rem;">
+          <div class="glass-card">
+            <h3 style="margin-bottom: 0.85rem;"><i class="fas fa-chart-bar"></i> Top Skill Demand vs. Student Supply</h3>
+            <div style="height: 290px;"><canvas id="analytics-demand-chart"></canvas></div>
+          </div>
+          <div class="glass-card">
+            <h3 style="margin-bottom: 0.85rem;"><i class="fas fa-sitemap"></i> Skill Demand by Category</h3>
+            <div style="height: 290px;"><canvas id="analytics-category-chart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILL TRENDS VIEW -->
+    <section id="view-skill-trends" class="app-view">
+      <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 2rem; font-weight: 800;">Skill <span class="gradient-text">Trends</span></h1>
+            <p style="color: var(--text-secondary);">Compare employer demand, average salary boost, and growth momentum across 75 tracked skills</p>
+          </div>
+          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+            <input type="text" id="trends-search" class="form-input" placeholder="Search skills..." style="width: 210px;">
+            <select id="trends-category" class="form-input" style="width: 190px;"></select>
+          </div>
+        </div>
+        <div id="trends-grid" class="results-grid"></div>
+      </div>
+    </section>
+
+    <!-- LEARNING PATHS VIEW -->
+    <section id="view-learning-paths" class="app-view">
+      <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 2rem; font-weight: 800;">Interactive <span class="gradient-text">Learning Paths</span></h1>
+            <p style="color: var(--text-secondary);">Step-by-step roadmaps with curated resources and automatic progress persistence</p>
+          </div>
+          <select id="paths-difficulty" class="form-input" style="width: 190px;">
+            <option value="all">All Difficulties</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+        </div>
+        <div id="paths-grid" class="results-grid"></div>
+      </div>
+    </section>
+
+    <!-- APPLICATIONS VIEW -->
+    <section id="view-applications" class="app-view">
+      <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 2rem; font-weight: 800;">My <span class="gradient-text">Applications</span></h1>
+            <p style="color: var(--text-secondary);">Track application statuses, save personal prep notes, and manage active submissions</p>
+          </div>
+          <select id="apps-status-filter" class="form-input" style="width: 185px;">
+            <option value="all">All Statuses</option>
+            <option value="applied">Applied</option>
+            <option value="viewed">Viewed</option>
+            <option value="shortlisted">Shortlisted</option>
+            <option value="interview">Interview</option>
+            <option value="accepted">Accepted</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div id="applications-list" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+      </div>
+    </section>
+
+    <!-- PROFILE VIEW -->
+    <section id="view-profile" class="app-view">
+      <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 2rem; font-weight: 800;">Student <span class="gradient-text">Profile</span></h1>
+            <p style="color: var(--text-secondary);">Maintain your academic record, projects, certifications, and synced skill tags</p>
+          </div>
+          <div class="glass-card-sm" style="padding: 0.75rem 1.25rem;">
+            <span style="color: var(--text-secondary); font-size: 0.85rem;">Profile Completeness:</span>
+            <strong id="profile-completeness-pct" style="color: var(--accent-color); font-size: 1.15rem; margin-left: 0.4rem;">0%</strong>
+          </div>
+        </div>
+
+        <form id="portal-profile-form" class="glass-card">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+            <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="prof-name" class="form-input" required></div>
+            <div class="form-group"><label class="form-label">VTU USN</label><input type="text" id="prof-usn" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Email</label><input type="email" id="prof-email" class="form-input" required></div>
+            <div class="form-group"><label class="form-label">Branch</label><input type="text" id="prof-branch" class="form-input"></div>
+            <div class="form-group"><label class="form-label">College</label><input type="text" id="prof-college" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Semester</label><input type="number" id="prof-semester" class="form-input" min="1" max="8"></div>
+            <div class="form-group"><label class="form-label">CGPA</label><input type="number" id="prof-cgpa" class="form-input" min="0" max="10" step="0.01"></div>
+            <div class="form-group"><label class="form-label">SGPA</label><input type="number" id="prof-sgpa" class="form-input" min="0" max="10" step="0.01"></div>
+            <div class="form-group"><label class="form-label">GitHub URL</label><input type="url" id="prof-github" class="form-input" placeholder="https://github.com/username"></div>
+            <div class="form-group"><label class="form-label">LinkedIn URL</label><input type="url" id="prof-linkedin" class="form-input" placeholder="https://linkedin.com/in/username"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Programming Languages (comma-separated)</label><input type="text" id="prof-langs" class="form-input"></div>
+          <div class="form-group"><label class="form-label">Technical Skills (comma-separated)</label><input type="text" id="prof-tech" class="form-input"></div>
+          <div class="form-group"><label class="form-label">Soft Skills (comma-separated)</label><input type="text" id="prof-soft" class="form-input"></div>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Profile</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ADMIN CONSOLE VIEW -->
+    <section id="view-admin" class="app-view">
+      <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+          <div>
+            <h1 style="font-size: 2rem; font-weight: 800;">Placement <span class="gradient-text">Admin Console</span></h1>
+            <p style="color: var(--text-secondary);">Signed in as <code>admin@skillzen.com</code> • Manage companies and application reviews</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="admin-add-company-btn"><i class="fas fa-plus"></i> Add Company</button>
+        </div>
+
+        <div class="glass-card" style="margin-bottom: 1.5rem;">
+          <h3 style="margin-bottom: 0.85rem;"><i class="fas fa-building"></i> Registered Partner Companies</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Company</th><th>Location</th><th>Min CGPA</th><th>Stipend</th><th>Required Skills</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="admin-companies-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <h3 style="margin-bottom: 0.85rem;"><i class="fas fa-inbox"></i> Student Applications Review</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Student</th><th>Company</th><th>Match Score</th><th>Status</th><th>Update Status</th></tr>
+              </thead>
+              <tbody id="admin-apps-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer>
-    &copy; 2026 SkillZen AI v2.0 • Built for VTU Students • <a href="https://github.com/Mr-Faisal-0/skillzen-ai-v2" style="color:var(--accent);">GitHub Repository</a>
-  </footer>
-
-  <script>
-    const COMPANIES = [
-      { name: 'Infosys Limited', location: 'Bangalore, Karnataka', minCgpa: 7.0, stipend: '15,000 - 20,000', tech: ['Java', 'Python', 'SQL', 'Spring Boot', 'APIs'], lang: ['Java', 'Python', 'SQL'] },
-      { name: 'Sarvam AI Labs', location: 'Bangalore, Karnataka', minCgpa: 7.5, stipend: '35,000 - 45,000', tech: ['Generative AI', 'Prompt Engineering', 'Workflow Automation', 'Machine Learning', 'APIs'], lang: ['Python', 'TypeScript'] },
-      { name: 'Palo Alto Networks India', location: 'Bangalore, Karnataka', minCgpa: 7.5, stipend: '40,000 - 55,000', tech: ['Cybersecurity', 'Threat Detection', 'Zero-Trust Security', 'Encryption', 'Networking'], lang: ['Python', 'Go', 'C++'] },
-      { name: 'Fractal Analytics', location: 'Bangalore, Karnataka', minCgpa: 7.0, stipend: '25,000 - 32,000', tech: ['SQL', 'Data Engineering', 'Data Analysis', 'Business Intelligence', 'Data Visualization'], lang: ['Python', 'SQL', 'R'] },
-      { name: 'Razorpay', location: 'Bangalore, Karnataka', minCgpa: 7.0, stipend: '30,000 - 40,000', tech: ['UI/UX Design', 'Wireframing', 'Prototyping', 'Web Development', 'Agile/Scrum Tools'], lang: ['JavaScript', 'TypeScript'] },
-      { name: 'Amazon', location: 'Bangalore, Karnataka', minCgpa: 8.0, stipend: '50,000 - 70,000', tech: ['Cloud Computing', 'CI/CD', 'Containerization', 'System Design', 'APIs'], lang: ['Java', 'Python', 'C++'] },
-      { name: 'Deloitte India', location: 'Bangalore, Karnataka', minCgpa: 7.0, stipend: '22,000 - 30,000', tech: ['Financial Modeling', 'Accounting Software', 'Supply Chain & ERP Systems', 'Spreadsheets'], lang: ['SQL', 'Python'] },
-      { name: 'GE HealthCare India', location: 'Bangalore, Karnataka', minCgpa: 7.0, stipend: '28,000 - 35,000', tech: ['Electronic Health Records', 'Operating Medical Equipment', 'Safety Compliance', 'CAD/Design Tools'], lang: ['Python', 'C++', 'MATLAB'] }
-    ];
-    const ALL_SKILLS = [
-      'Python', 'Java', 'JavaScript', 'C++', 'SQL', 'Web Development', 'APIs',
-      'Machine Learning', 'Generative AI', 'Prompt Engineering', 'Workflow Automation',
-      'Data Engineering', 'Business Intelligence', 'Data Visualization',
-      'Cloud Computing', 'CI/CD', 'Containerization', 'Cybersecurity', 'Zero-Trust Security',
-      'UI/UX Design', 'Wireframing', 'SEO', 'CRM Platforms', 'Agile/Scrum Tools',
-      'Financial Modeling', 'Electronic Health Records', 'CAD/Design Tools', 'Safety Compliance'
-    ];
-    const selected = new Set(['Python', 'Generative AI', 'APIs', 'SQL']);
-
-    function setTheme(name, btn) {
-      document.documentElement.setAttribute('data-theme', name);
-      document.querySelectorAll('.theme-pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-    }
-
-    function renderSkills() {
-      const container = document.getElementById('demo-skills');
-      container.innerHTML = ALL_SKILLS.map(s => `
-        <span class="chip ${selected.has(s) ? 'selected' : ''}" onclick="toggleSkill('${s}')">${s}</span>
-      `).join('');
-    }
-
-    function toggleSkill(skill) {
-      if (selected.has(skill)) selected.delete(skill); else selected.add(skill);
-      renderSkills();
-      renderMatches();
-    }
-
-    function renderMatches() {
-      const cgpa = parseFloat(document.getElementById('demo-cgpa').value);
-      document.getElementById('demo-cgpa-val').textContent = cgpa.toFixed(1);
-
-      const results = COMPANIES.map(c => {
-        const eligible = cgpa >= c.minCgpa;
-        const matchedTech = c.tech.filter(s => selected.has(s));
-        const missingTech = c.tech.filter(s => !selected.has(s));
-        const matchedLang = c.lang.filter(l => selected.has(l));
-        const techScore = (matchedTech.length / c.tech.length) * 100;
-        const langScore = (matchedLang.length / c.lang.length) * 100;
-        const cgpaScore = (cgpa / 10) * 100;
-        const total = cgpaScore * 0.30 + techScore * 0.45 + langScore * 0.25;
-        return { ...c, eligible, matchedTech, missingTech, total };
-      }).sort((a, b) => (b.eligible - a.eligible) || (b.total - a.total));
-
-      document.getElementById('demo-results').innerHTML = results.map(r => `
-        <div class="match-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-            <div>
-              <strong>${r.name}</strong>
-              <span class="tag ${r.eligible ? 'ok' : 'miss'}">${r.eligible ? '✓ VTU Eligible' : 'Min CGPA ' + r.minCgpa}</span>
-              <div style="font-size:0.85rem; color:var(--muted);">${r.location} • ₹${r.stipend}/mo</div>
-            </div>
-            <div style="font-size:1.5rem; font-weight:800; color:var(--accent);">${r.total.toFixed(1)}%</div>
-          </div>
-          <div style="margin-top:0.65rem;">
-            ${r.matchedTech.map(s => `<span class="tag ok">✓ ${s}</span>`).join('')}
-            ${r.missingTech.map(s => `<span class="tag miss">✗ Learn ${s}</span>`).join('')}
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>SkillZen AI</h3>
+          <p>AI-powered internship matching, skill-gap guidance, and placement analytics for VTU students.</p>
+          <div class="social-links">
+            <a href="https://github.com/Mr-Faisal-0/skillzen-ai-v2" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="#dashboard" data-route="dashboard" aria-label="Analytics"><i class="fas fa-chart-line"></i></a>
+            <a href="#learning-paths" data-route="learning-paths" aria-label="Learning Paths"><i class="fas fa-graduation-cap"></i></a>
           </div>
         </div>
-      `).join('');
-    }
+        <div class="footer-section">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#student" data-route="student">Find Internships</a></li>
+            <li><a href="#dashboard" data-route="dashboard">Platform Analytics</a></li>
+            <li><a href="#skill-trends" data-route="skill-trends">Skill Trends</a></li>
+            <li><a href="#learning-paths" data-route="learning-paths">Learning Paths</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Account</h4>
+          <ul>
+            <li><a href="#login" data-route="login">Sign In / Register</a></li>
+            <li><a href="#student-dashboard" data-route="student-dashboard">Student Dashboard</a></li>
+            <li><a href="#profile" data-route="profile">Student Profile</a></li>
+            <li><a href="#applications" data-route="applications">Applications Tracker</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 SkillZen AI v2.0. Built for VTU Students.</p>
+      </div>
+    </div>
+  </footer>
 
-    document.getElementById('demo-cgpa').addEventListener('input', renderMatches);
-    renderSkills();
-    renderMatches();
-  </script>
+  <div id="toast-container" class="toast-container"></div>
+  <div id="portal-modal-root" class="portal-modal hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/theme-manager.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/portal.js"></script>
 </body>
 </html>

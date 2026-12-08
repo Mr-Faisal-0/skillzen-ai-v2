@@ -43,6 +43,6 @@ Open <http://localhost:5001>. (`run.py` defaults to port `5001` to avoid macOS A
 3. Render automatically runs `python seed_data.py && python seed_advanced.py && gunicorn --bind 0.0.0.0:$PORT main:app`.
 4. Set `ADMIN_PASSWORD` in Render's environment form. Note that Render's free tier sleeps after inactivity and local SQLite storage resets across deploys; connect a persistent PostgreSQL `DATABASE_URL` for durable production data.
 
-### Static Showcase on GitHub Pages (`docs/` + `.github/workflows/deploy-pages.yml`)
+### Web Portal on GitHub Pages (`docs/` + `.github/workflows/deploy-pages.yml`)
 
-GitHub Pages serves static HTML/CSS/JS only (it cannot run Python/Flask). The `docs/` directory provides an interactive client-side showcase preview of the SkillZen AI matching experience, deployed automatically via `.github/workflows/deploy-pages.yml` when GitHub Pages is set to **Source: GitHub Actions** in repository settings.
+The `docs/` directory serves the complete interactive SkillZen AI frontend (Home, Student/Admin Login, Student Dashboard, 4-Step Multi-Domain Matcher, What-If Simulator, Learning Paths, Skill Trends, Analytics, and Admin Console) backed by browser persistence, deployed automatically via `.github/workflows/deploy-pages.yml`.
