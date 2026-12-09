@@ -393,14 +393,12 @@
   }
 
   function renderHomeStats() {
-    const companies = getCompanies();
     const catCount = (SEED.programmingLanguages || []).length +
       (SEED.nonTechnicalSkills || []).length +
       Object.values(SEED.technicalCategories || {}).reduce(
         (acc, subs) => acc + Object.values(subs).reduce((a, arr) => a + arr.length, 0),
         0
       );
-    document.getElementById('home-companies-count').textContent = `${companies.length}+`;
     document.getElementById('home-skills-count').textContent = `${catCount}+`;
     document.getElementById('home-paths-count').textContent = `${(SEED.learningPaths || []).length}`;
   }
