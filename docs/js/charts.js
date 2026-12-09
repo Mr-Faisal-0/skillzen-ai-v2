@@ -11,10 +11,10 @@ class ChartManager {
   _tokens() {
     const styles = getComputedStyle(document.documentElement);
     return {
-      textPrimary: styles.getPropertyValue('--text-primary').trim() || '#f9f7ff',
-      textSecondary: styles.getPropertyValue('--text-secondary').trim() || 'rgba(255,255,255,0.75)',
-      accent: styles.getPropertyValue('--accent-color').trim() || '#a78bfa',
-      gridColor: 'rgba(148, 163, 184, 0.14)',
+      textPrimary: styles.getPropertyValue('--text-primary').trim() || '#13152a',
+      textSecondary: styles.getPropertyValue('--text-secondary').trim() || 'rgba(19, 21, 42, 0.78)',
+      accent: styles.getPropertyValue('--accent-color').trim() || '#4f46e5',
+      gridColor: 'rgba(148, 163, 184, 0.22)',
     };
   }
 

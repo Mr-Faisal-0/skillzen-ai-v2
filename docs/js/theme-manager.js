@@ -1,55 +1,42 @@
 /**
- * SkillZen AI - Unified Theme Manager
- * Coordinates the multi-theme palette picker and the navbar light/dark toggle.
+ * SkillZen AI - Light Theme Manager
+ * Consolidates color theme selection into the header settings icon without dark mode.
  */
 
 class ThemeManager {
   constructor() {
     this.themes = {
-      'purple-dream': {
-        name: 'Purple Dream',
-        colors: ['#667eea', '#9f7aea', '#e8ddff'],
-      },
-      'obsidian-rose': {
-        name: 'Obsidian Rose',
-        colors: ['#9d3b54', '#e28fa0', '#ffd9e2'],
-      },
-      'midnight-ocean': {
-        name: 'Midnight Ocean',
-        colors: ['#1b6ca8', '#4fc3f7', '#b3e5fc'],
-      },
-      'forest-green': {
-        name: 'Forest Green',
-        colors: ['#2e7d32', '#66bb6a', '#c8e6c9'],
-      },
-      'sunset-orange': {
-        name: 'Sunset Orange',
-        colors: ['#e65100', '#ff9100', '#ffe0b2'],
-      },
-      'arctic-blue': {
-        name: 'Arctic Blue',
-        colors: ['#00838f', '#26c6da', '#b2ebf2'],
-      },
       light: {
-        name: 'Daylight Glass',
+        name: 'Daylight Indigo',
         colors: ['#4f46e5', '#7c3aed', '#eef2ff'],
+      },
+      'light-ocean': {
+        name: 'Sky Breeze',
+        colors: ['#0284c7', '#06b6d4', '#e0f2fe'],
+      },
+      'light-emerald': {
+        name: 'Mint Fresh',
+        colors: ['#059669', '#0d9488', '#ecfdf5'],
+      },
+      'light-rose': {
+        name: 'Rose Quartz',
+        colors: ['#e11d48', '#db2777', '#fff1f2'],
       },
     };
 
     this.currentTheme = this.loadTheme();
-    this.lastDarkTheme = this.currentTheme === 'light' ? 'purple-dream' : this.currentTheme;
     this.init();
   }
 
   init() {
     this.applyTheme(this.currentTheme, false);
-    this.createThemeSelector();
+    this.createHeaderThemeMenu();
     this.setupEventListeners();
   }
 
   loadTheme() {
     const saved = localStorage.getItem('skillzen-theme');
-    return saved && this.themes[saved] ? saved : 'purple-dream';
+    return saved && this.themes[saved] ? saved : 'light';
   }
 
   saveTheme(theme) {
@@ -57,12 +44,9 @@ class ThemeManager {
   }
 
   applyTheme(theme, notify = false) {
-    if (!this.themes[theme]) theme = 'purple-dream';
+    if (!this.themes[theme]) theme = 'light';
     document.documentElement.setAttribute('data-theme', theme);
     this.currentTheme = theme;
-    if (theme !== 'light') {
-      this.lastDarkTheme = theme;
-    }
     this.saveTheme(theme);
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -70,16 +54,6 @@ class ThemeManager {
       metaTheme.setAttribute('content', this.themes[theme].colors[0]);
     }
 
-    // Update quick navbar toggle icon if present
-    const quickBtn = document.getElementById('theme-toggle');
-    if (quickBtn) {
-      quickBtn.innerHTML =
-        theme === 'light'
-          ? '<i class="fas fa-moon"></i>'
-          : '<i class="fas fa-sun"></i>';
-    }
-
-    // Update active state in picker
     document.querySelectorAll('.theme-option').forEach((opt) => {
       opt.classList.toggle('active', opt.dataset.theme === theme);
     });
@@ -91,42 +65,38 @@ class ThemeManager {
     window.dispatchEvent(new CustomEvent('skillzen:themechange', { detail: { theme } }));
   }
 
-  createThemeSelector() {
-    if (document.querySelector('.theme-selector')) return;
+  createHeaderThemeMenu() {
+    const wrap = document.getElementById('header-theme-wrap');
+    if (!wrap || wrap.querySelector('.theme-options')) return;
 
-    const selector = document.createElement('div');
-    selector.className = 'theme-selector';
-    selector.innerHTML = `
-      <button class="theme-toggle-btn" aria-label="Change Theme" title="Choose Color Theme">
-        <i class="fas fa-palette"></i>
-      </button>
-      <div class="theme-options" role="menu">
-        ${Object.entries(this.themes)
-          .map(
-            ([key, theme]) => `
-          <div class="theme-option ${key === this.currentTheme ? 'active' : ''}" data-theme="${key}" role="menuitem">
-            <div class="theme-preview" style="background: linear-gradient(135deg, ${theme.colors[0]} 0%, ${theme.colors[1]} 60%, ${theme.colors[2]} 100%);"></div>
-            <span class="theme-name">${theme.name}</span>
-          </div>
-        `
-          )
-          .join('')}
-      </div>
-    `;
-    document.body.appendChild(selector);
+    const menu = document.createElement('div');
+    menu.className = 'theme-options';
+    menu.setAttribute('role', 'menu');
+    menu.innerHTML = Object.entries(this.themes)
+      .map(
+        ([key, theme]) => `
+        <div class="theme-option ${key === this.currentTheme ? 'active' : ''}" data-theme="${key}" role="menuitem">
+          <div class="theme-preview" style="background: linear-gradient(135deg, ${theme.colors[0]} 0%, ${theme.colors[1]} 65%, ${theme.colors[2]} 100%);"></div>
+          <span class="theme-name">${theme.name}</span>
+        </div>
+      `
+      )
+      .join('');
+    wrap.appendChild(menu);
   }
 
   setupEventListeners() {
-    const toggleBtn = document.querySelector('.theme-selector .theme-toggle-btn');
-    const options = document.querySelector('.theme-options');
+    const quickBtn = document.getElementById('theme-toggle');
+    const wrap = document.getElementById('header-theme-wrap');
+    const options = wrap ? wrap.querySelector('.theme-options') : null;
 
-    if (toggleBtn && options) {
-      toggleBtn.addEventListener('click', (e) => {
+    if (quickBtn && options) {
+      quickBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         options.classList.toggle('active');
       });
 
-      document.querySelectorAll('.theme-option').forEach((option) => {
+      options.querySelectorAll('.theme-option').forEach((option) => {
         option.addEventListener('click', (e) => {
           const theme = e.currentTarget.dataset.theme;
           this.applyTheme(theme, true);
@@ -135,17 +105,9 @@ class ThemeManager {
       });
 
       document.addEventListener('click', (e) => {
-        if (!e.target.closest('.theme-selector')) {
+        if (!e.target.closest('#header-theme-wrap')) {
           options.classList.remove('active');
         }
-      });
-    }
-
-    const quickBtn = document.getElementById('theme-toggle');
-    if (quickBtn) {
-      quickBtn.addEventListener('click', () => {
-        const nextTheme = this.currentTheme === 'light' ? this.lastDarkTheme : 'light';
-        this.applyTheme(nextTheme, true);
       });
     }
   }

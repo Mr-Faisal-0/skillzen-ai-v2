@@ -356,7 +356,7 @@
       adminLink.classList.add('hidden');
       pill.href = '#login';
       pill.dataset.route = 'login';
-      pill.innerHTML = '<i class="fas fa-sign-in-alt"></i><span>Login</span>';
+      pill.innerHTML = '<i class="fas fa-sign-in-alt"></i><span>Log in</span>';
       logoutBtn.classList.add('hidden');
     }
   }
@@ -591,7 +591,7 @@
       </div>
       <p style="color: var(--text-secondary); font-size: 0.88rem; margin: 0.7rem 0;">${escapeHtml(c.description || '')}</p>
       <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.65rem;">
-        <span style="color: ${rec.eligible ? '#6ee7b7' : '#fda4af'}; font-weight: 700;">
+        <span style="color: ${rec.eligible ? '#047857' : '#be123c'}; font-weight: 700;">
           ${rec.eligible ? '✓ CGPA Eligible' : `✗ Needs CGPA ≥ ${c.min_cgpa}`}
         </span>
         • Duration: ${escapeHtml(c.duration || '6 Months')}
@@ -735,7 +735,7 @@
           const delta = Math.round((r.overall_score - prev) * 10) / 10;
           return `<div class="glass-card-sm" style="display:flex; justify-content:space-between; align-items:center;">
             <strong>${escapeHtml(r.company.name)}</strong>
-            <span><strong>${r.overall_score}%</strong> ${delta > 0 ? `<span style="color:#6ee7b7;">(+${delta}%)</span>` : ''}</span>
+            <span><strong>${r.overall_score}%</strong> ${delta > 0 ? `<span style="color:#047857;">(+${delta}%)</span>` : ''}</span>
           </div>`;
         })
         .join('');
@@ -819,7 +819,7 @@
             <span>${escapeHtml(p.skill_name)}</span>
             <span style="color:var(--accent-color);">${pct}%</span>
           </div>
-          <div style="height:6px; background:rgba(255,255,255,0.1); border-radius:99px; overflow:hidden;">
+          <div style="height:6px; background:rgba(79,70,229,0.14); border-radius:99px; overflow:hidden;">
             <div style="width:${pct}%; height:100%; background:var(--gradient-primary);"></div>
           </div>
         </div>`;
@@ -898,7 +898,7 @@
           <p style="color:var(--text-secondary); font-size:0.86rem; margin-bottom:0.7rem;">${escapeHtml(t.category || 'Technical')} • ${escapeHtml(t.difficulty || 'Intermediate')}</p>
           <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--text-muted);">
             <span>Demand: <strong style="color:var(--accent-color);">${t.demand || t.demand_count || 0}</strong></span>
-            <span>Growth: <strong style="color:#6ee7b7;">+${t.growth || t.growth_rate || 18}%</strong></span>
+            <span>Growth: <strong style="color:#047857;">+${t.growth || t.growth_rate || 18}%</strong></span>
           </div>
         </div>`
       )

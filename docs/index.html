@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="purple-dream">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#667eea">
+  <meta name="theme-color" content="#4f46e5">
   <meta name="description" content="SkillZen AI - AI-powered internship recommendation and career readiness platform for VTU students">
   <title>SkillZen AI - Internship Recommendation Platform</title>
 
@@ -50,10 +50,10 @@
     .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1.35rem; margin-top: 1.5rem; }
     .match-ring { font-size: 1.2rem; font-weight: 800; padding: 0.35rem 0.75rem; border-radius: 999px; background: var(--gradient-primary); color: #fff; white-space: nowrap; }
     .gap-pill { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; padding: 0.24rem 0.6rem; border-radius: 999px; margin: 0.15rem; }
-    .gap-ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .gap-miss { background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.32); }
-    .portal-modal { position: fixed; inset: 0; background: rgba(8, 5, 20, 0.75); backdrop-filter: blur(8px); z-index: 12000; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
-    .portal-modal-card { width: min(680px, 100%); max-height: 90vh; overflow-y: auto; }
+    .gap-ok { background: rgba(16, 185, 129, 0.14); color: #047857; border: 1px solid rgba(5, 150, 105, 0.32); }
+    .gap-miss { background: rgba(225, 29, 72, 0.1); color: #be123c; border: 1px solid rgba(225, 29, 72, 0.28); }
+    .portal-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); backdrop-filter: blur(8px); z-index: 12000; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
+    .portal-modal-card { width: min(680px, 100%); max-height: 90vh; overflow-y: auto; background: var(--surface-dropdown); }
     .table-wrap { overflow-x: auto; }
     table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     table.data-table th, table.data-table td { text-align: left; padding: 0.78rem 0.7rem; border-bottom: 1px solid var(--glass-border); }
@@ -84,14 +84,16 @@
       <div class="nav-actions">
         <a href="#login" class="nav-user-pill" id="nav-auth-pill" data-route="login">
           <i class="fas fa-sign-in-alt"></i>
-          <span>Login</span>
+          <span>Log in</span>
         </a>
         <button type="button" class="nav-theme-quick hidden" id="nav-logout-btn" title="Sign out">
           <i class="fas fa-sign-out-alt"></i>
         </button>
-        <button type="button" class="nav-theme-quick" id="theme-toggle" aria-label="Toggle Light/Dark">
-          <i class="fas fa-sun"></i>
-        </button>
+        <div class="header-theme-wrap" id="header-theme-wrap">
+          <button type="button" class="nav-theme-quick" id="theme-toggle" aria-label="Choose Theme" title="Choose Color Theme">
+            <i class="fas fa-palette"></i>
+          </button>
+        </div>
         <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle Menu">
           <i class="fas fa-bars"></i>
         </button>
@@ -112,17 +114,17 @@
           <span class="gradient-text">Matched by AI.</span>
         </h1>
         <p class="hero-subtitle">
-          Discover VTU-approved internships across software, AI, cloud, cybersecurity, design, business, healthcare, and engineering — powered by hybrid semantic matching and personalized skill roadmaps.
+          Discover VTU-approved internships across software, AI, design, business, and engineering, tailored to your skills with step-by-step career roadmaps.
         </p>
 
         <div class="cta-buttons">
           <a href="#student" class="btn btn-primary" data-route="student">
             <i class="fas fa-compass"></i> Start Matching Now
           </a>
-          <a href="#login" class="btn btn-glass" data-route="login">
-            <i class="fas fa-user-check"></i> Student &amp; Admin Login
+          <a href="#student" class="btn btn-ghost" data-route="student">
+            <i class="fas fa-briefcase"></i> Browse Internships
           </a>
-          <a href="#learning-paths" class="btn btn-glass" data-route="learning-paths">
+          <a href="#learning-paths" class="btn btn-ghost" data-route="learning-paths">
             <i class="fas fa-road"></i> Explore Roadmaps
           </a>
         </div>
@@ -130,7 +132,7 @@
         <div class="live-stats-strip">
           <div class="live-stat-box">
             <div class="live-stat-num" id="home-skills-count">155+</div>
-            <div style="color: var(--text-secondary); font-size: 0.9rem;">Technical, Soft &amp; Lang Skills</div>
+            <div style="color: var(--text-secondary); font-size: 0.9rem;">Technical, Soft &amp; Language Skills</div>
           </div>
           <div class="live-stat-box">
             <div class="live-stat-num" id="home-paths-count">15</div>
@@ -145,12 +147,12 @@
         <div class="feature-grid">
           <div class="feature-card">
             <div class="feature-icon"><i class="fas fa-robot"></i></div>
-            <h3>Hybrid Multi-Domain AI</h3>
+            <h3>Smart Skill Matching</h3>
             <p style="color: var(--text-secondary); margin-top: 0.45rem;">Normalizes skill aliases (<code>ReactJS</code> &rarr; <code>React</code>, <code>cpp</code> &rarr; <code>C++</code>) and ranks companies by semantic similarity, technical overlap, and VTU CGPA cutoffs.</p>
           </div>
           <div class="feature-card">
             <div class="feature-icon"><i class="fas fa-layer-group"></i></div>
-            <h3>Complete Domain Taxonomy</h3>
+            <h3>Diverse Career Fields</h3>
             <p style="color: var(--text-secondary); margin-top: 0.45rem;">Covers Software, AI &amp; Data, Cloud, Security &amp; IT, Design &amp; Business Tools, plus Healthcare, Finance &amp; Engineering Trades.</p>
           </div>
           <div class="feature-card">
@@ -180,7 +182,7 @@
           </div>
 
           <div class="auth-tabs">
-            <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+            <button type="button" class="auth-tab active" data-auth-tab="login">Log in</button>
             <button type="button" class="auth-tab" data-auth-tab="register">Create Student Account</button>
           </div>
 
@@ -194,11 +196,11 @@
               <input type="password" id="login-password" class="form-input" placeholder="Enter your password" required>
             </div>
             <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 0.85rem;">
-              <i class="fas fa-sign-in-alt"></i> Sign In
+              <i class="fas fa-sign-in-alt"></i> Log in
             </button>
             <div style="border-top: 1px solid var(--glass-border); padding-top: 0.9rem; text-align: center;">
               <button type="button" id="demo-student-btn" class="btn btn-glass" style="width: 100%;">
-                <i class="fas fa-bolt"></i> Quick Demo Student Sign-In (Rahul Sharma)
+                <i class="fas fa-bolt"></i> Quick Demo Student Log in (Rahul Sharma)
               </button>
               <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.55rem;">
                 Demo Student: <code>rahul.sharma@vtu.ac.in</code> / <code>demo123</code>
@@ -572,7 +574,7 @@
         <div class="footer-section">
           <h4>Account</h4>
           <ul>
-            <li><a href="#login" data-route="login">Sign In / Register</a></li>
+            <li><a href="#login" data-route="login">Log in</a></li>
             <li><a href="#student-dashboard" data-route="student-dashboard">Student Dashboard</a></li>
             <li><a href="#profile" data-route="profile">Student Profile</a></li>
             <li><a href="#applications" data-route="applications">Applications Tracker</a></li>
