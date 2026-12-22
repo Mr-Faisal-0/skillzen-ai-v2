@@ -6,6 +6,7 @@ from flask_cors import CORS
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import inspect, text
+from sqlalchemy.exc import IntegrityError
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 load_dotenv()
@@ -33,13 +34,24 @@ def create_app(config_overrides=None):
 
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'dev-secret-key-12345')
     default_db = 'sqlite:////tmp/skillzen.db' if is_vercel else 'sqlite:///skillzen.db'
-    database_url = os.getenv('DATABASE_URL', default_db)
+    database_url = (
+        os.getenv('DATABASE_URL')
+        or os.getenv('STORAGE_DATABASE_URL')
+        or os.getenv('STORAGE_POSTGRES_URL')
+        or os.getenv('POSTGRES_URL')
+        or default_db
+    )
     if is_vercel and database_url.startswith('sqlite:///') and not database_url.startswith('sqlite:////tmp/'):
         database_url = 'sqlite:////tmp/skillzen.db'
     if database_url.startswith('postgres://'):
         database_url = database_url.replace('postgres://', 'postgresql://', 1)
     app.config['SQLALCHEMY_DATABASE_URI'] = database_url
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    if database_url.startswith('postgresql://'):
+        app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+            'pool_pre_ping': True,
+            'pool_recycle': 300,
+        }
     app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # 5MB max upload size
     app.config['SESSION_COOKIE_HTTPONLY'] = True
     app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
@@ -80,27 +92,29 @@ def create_app(config_overrides=None):
         _ensure_schema_columns()
 
         if not app.config.get('TESTING'):
-            from app.models import Admin
-            admin_email = app.config['ADMIN_EMAIL']
-            admin_password = os.getenv('ADMIN_PASSWORD', 'adminskillzen@123')
-            admin = Admin.query.filter(
-                (Admin.email == admin_email) | (Admin.username == admin_email)
-            ).first()
-            if admin is None:
-                admin = Admin(username=admin_email, email=admin_email)
-                db.session.add(admin)
-            else:
-                admin.username = admin_email
-                admin.email = admin_email
-            admin.set_password(admin_password)
-            db.session.commit()
+            try:
+                from app.models import Admin, Company, LearningPath
+                admin_email = app.config['ADMIN_EMAIL']
+                admin_password = os.getenv('ADMIN_PASSWORD', 'adminskillzen@123')
+                admin = Admin.query.filter(
+                    (Admin.email == admin_email) | (Admin.username == admin_email)
+                ).first()
+                if admin is None:
+                    admin = Admin(username=admin_email, email=admin_email)
+                    db.session.add(admin)
+                else:
+                    admin.username = admin_email
+                    admin.email = admin_email
+                admin.set_password(admin_password)
+                db.session.commit()
 
-            from app.models import Company, LearningPath
-            if Company.query.count() == 0 or LearningPath.query.count() == 0:
-                from seed_data import seed_database
-                from seed_advanced import seed_all
-                seed_database()
-                seed_all()
+                if Company.query.count() == 0 or LearningPath.query.count() == 0:
+                    from seed_data import seed_database
+                    from seed_advanced import seed_all
+                    seed_database()
+                    seed_all()
+            except IntegrityError:
+                db.session.rollback()
 
     return app
 

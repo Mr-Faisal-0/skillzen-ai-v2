@@ -1466,6 +1466,7 @@ def health_check():
         'status': 'healthy',
         'version': '2.0.0',
         'service': 'SkillZen AI',
+        'database': db.engine.dialect.name,
         'timestamp': utc_now().isoformat(),
     }), 200
 
