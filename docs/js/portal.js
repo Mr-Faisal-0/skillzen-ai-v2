@@ -149,47 +149,21 @@
     if (!readStorage(STORAGE_KEYS.companies, null)) {
       writeStorage(STORAGE_KEYS.companies, SEED.companies || []);
     }
-    if (!readStorage(STORAGE_KEYS.students, null)) {
-      const demo = Object.assign(
-        {
-          user_id: 'demo_rahul',
-          full_name: 'Rahul Sharma',
-          email: 'rahul.sharma@vtu.ac.in',
-          usn: '1RV21CS042',
-          branch: 'Computer Science & Engineering',
-          semester: 7,
-          college: 'RV College of Engineering',
-          cgpa: 8.6,
-          sgpa: 8.8,
-          programming_languages: ['Python', 'JavaScript', 'SQL'],
-          technical_skills: ['Machine Learning', 'Generative AI', 'REST APIs', 'React', 'Data Analysis'],
-          non_technical_skills: ['Problem Solving', 'Teamwork', 'Communication Skills'],
-          passHash: sha256Hex('demo123'),
-        },
-        SEED.demoStudent || {}
+    const existingStudents = readStorage(STORAGE_KEYS.students, null);
+    if (!existingStudents) {
+      writeStorage(STORAGE_KEYS.students, []);
+    } else if (existingStudents.some((s) => s.email === 'rahul.sharma@vtu.ac.in')) {
+      writeStorage(
+        STORAGE_KEYS.students,
+        existingStudents.filter((s) => s.email !== 'rahul.sharma@vtu.ac.in')
       );
-      demo.passHash = demo.passHash || sha256Hex('demo123');
-      writeStorage(STORAGE_KEYS.students, [demo]);
+      const sess = readStorage(STORAGE_KEYS.session, { role: 'guest', userId: null });
+      if (sess.userId === 'demo_rahul' || sess.userId === 'student_demo_1') {
+        writeStorage(STORAGE_KEYS.session, { role: 'guest', userId: null });
+      }
     }
     if (!readStorage(STORAGE_KEYS.applications, null)) {
-      const firstComp = (SEED.companies || [])[0];
-      const seedApps = firstComp
-        ? [
-            {
-              id: 1,
-              student_id: (SEED.demoStudent && SEED.demoStudent.user_id) || 'demo_rahul',
-              company_id: firstComp.id,
-              company_name: firstComp.name,
-              location: firstComp.location,
-              stipend_range: firstComp.stipend_range,
-              status: 'shortlisted',
-              match_score: 86,
-              notes: 'Prepared DSA and Python portfolio walkthrough.',
-              applied_at: new Date().toISOString(),
-            },
-          ]
-        : [];
-      writeStorage(STORAGE_KEYS.applications, seedApps);
+      writeStorage(STORAGE_KEYS.applications, []);
     }
     if (!readStorage(STORAGE_KEYS.progress, null)) {
       writeStorage(STORAGE_KEYS.progress, {});
@@ -742,7 +716,7 @@
     const stu = getActiveStudent();
     apps.unshift({
       id: Date.now(),
-      student_id: stu ? stu.user_id : 'demo_rahul',
+      student_id: stu ? stu.user_id : 'guest',
       student_name: stu ? stu.full_name : 'Student',
       company_id: comp.id,
       company_name: comp.name,
@@ -1113,21 +1087,24 @@
   let profileInit = false;
   function renderProfile() {
     const stu = getActiveStudent();
-    if (!stu) return;
-    document.getElementById('prof-name').value = stu.full_name || '';
-    document.getElementById('prof-usn').value = stu.usn || '';
-    document.getElementById('prof-email').value = stu.email || '';
-    document.getElementById('prof-branch').value = stu.branch || '';
-    document.getElementById('prof-college').value = stu.college || '';
-    document.getElementById('prof-semester').value = stu.semester || 6;
-    document.getElementById('prof-cgpa').value = stu.cgpa || 8.0;
-    document.getElementById('prof-sgpa').value = stu.sgpa || 8.0;
-    document.getElementById('prof-github').value = stu.github_url || '';
-    document.getElementById('prof-linkedin').value = stu.linkedin_url || '';
-    document.getElementById('prof-langs').value = (stu.programming_languages || []).join(', ');
-    document.getElementById('prof-tech').value = (stu.technical_skills || []).join(', ');
-    document.getElementById('prof-soft').value = (stu.non_technical_skills || []).join(', ');
-    document.getElementById('profile-completeness-pct').textContent = `${calcCompleteness(stu)}%`;
+    if (stu) {
+      document.getElementById('prof-name').value = stu.full_name || '';
+      document.getElementById('prof-usn').value = stu.usn || '';
+      document.getElementById('prof-email').value = stu.email || '';
+      document.getElementById('prof-branch').value = stu.branch || '';
+      document.getElementById('prof-college').value = stu.college || '';
+      document.getElementById('prof-semester').value = stu.semester || 6;
+      document.getElementById('prof-cgpa').value = stu.cgpa || 8.0;
+      document.getElementById('prof-sgpa').value = stu.sgpa || 8.0;
+      document.getElementById('prof-github').value = stu.github_url || '';
+      document.getElementById('prof-linkedin').value = stu.linkedin_url || '';
+      document.getElementById('prof-langs').value = (stu.programming_languages || []).join(', ');
+      document.getElementById('prof-tech').value = (stu.technical_skills || []).join(', ');
+      document.getElementById('prof-soft').value = (stu.non_technical_skills || []).join(', ');
+      document.getElementById('profile-completeness-pct').textContent = `${calcCompleteness(stu)}%`;
+    } else {
+      document.getElementById('profile-completeness-pct').textContent = '0%';
+    }
 
     if (!profileInit) {
       profileInit = true;
@@ -1140,7 +1117,8 @@
             .map((s) => s.trim())
             .filter(Boolean);
         const students = getStudents();
-        const cur = getActiveStudent();
+        const existing = getActiveStudent();
+        const cur = existing || { user_id: `stu_${Date.now()}` };
         const updated = Object.assign({}, cur, {
           full_name: document.getElementById('prof-name').value.trim(),
           usn: document.getElementById('prof-usn').value.trim().toUpperCase(),
@@ -1156,8 +1134,11 @@
           technical_skills: splitCsv('prof-tech'),
           non_technical_skills: splitCsv('prof-soft'),
         });
-        const nextList = students.map((s) => (s.user_id === cur.user_id ? updated : s));
+        const nextList = existing
+          ? students.map((s) => (s.user_id === cur.user_id ? updated : s))
+          : [...students, updated];
         writeStorage(STORAGE_KEYS.students, nextList);
+        if (!existing) setSession({ role: 'student', userId: updated.user_id });
         document.getElementById('profile-completeness-pct').textContent = `${calcCompleteness(updated)}%`;
         updateNavbarAuth();
         window.SkillZenUI.toast('Profile saved cleanly!', 'success');
@@ -1522,13 +1503,6 @@
         return;
       }
       window.SkillZenUI.toast('Invalid credentials or password', 'error');
-    });
-
-    document.getElementById('demo-student-btn').addEventListener('click', () => {
-      const demo = getStudents()[0];
-      setSession({ role: 'student', userId: demo.user_id });
-      window.SkillZenUI.toast('Signed in as Rahul Sharma', 'success');
-      window.location.hash = '#student-dashboard';
     });
 
     regForm.addEventListener('submit', (e) => {

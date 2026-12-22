@@ -4389,50 +4389,5 @@ window.SKILLZEN_SEED = {
       },
       "skill_name": "Cloud Computing"
     }
-  ],
-  "demoStudent": {
-    "user_id": "student_demo_1",
-    "full_name": "Rahul Sharma",
-    "email": "rahul.sharma@vtu.ac.in",
-    "phone": null,
-    "avatar_url": null,
-    "cgpa": 8.5,
-    "sgpa": 8.7,
-    "branch": "Computer Science",
-    "semester": 6,
-    "college": "BMS College of Engineering",
-    "usn": "1BM22CS101",
-    "technical_skills": [
-      "Python",
-      "Java",
-      "React",
-      "Node.js",
-      "MongoDB"
-    ],
-    "non_technical_skills": [
-      "Leadership",
-      "Communication",
-      "Teamwork"
-    ],
-    "programming_languages": [
-      "Python",
-      "Java",
-      "JavaScript"
-    ],
-    "github_url": null,
-    "linkedin_url": null,
-    "portfolio_url": null,
-    "resume_url": null,
-    "projects": [],
-    "certifications": [],
-    "achievements": [],
-    "preferred_locations": [],
-    "preferred_stipend_min": null,
-    "profile_views": 40,
-    "applications_sent": 3,
-    "applications_accepted": 3,
-    "profile_completeness": 44.44,
-    "created_at": "2026-04-17T11:04:10.987540",
-    "last_active": "2026-12-08T16:26:13.550692"
-  }
+  ]
 };

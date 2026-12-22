@@ -163,21 +163,12 @@ class ApplicationsController {
     container.innerHTML = `
       <div class="glass-card text-center" style="padding: 3rem;">
         <h3>Sign In to Track Your Applications</h3>
-        <p style="margin: 0.75rem 0 1.5rem;">Sign in with your student account or try the demo student to view and manage applications.</p>
+        <p style="margin: 0.75rem 0 1.5rem;">Sign in or register your VTU student account to view and manage applications.</p>
         <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
           <a href="/login?next=/applications" class="btn btn-primary">Student Sign In</a>
-          <button type="button" class="btn btn-glass" id="demo-apps-btn">Try Demo Student</button>
         </div>
       </div>
     `;
-    document.getElementById('demo-apps-btn')?.addEventListener('click', async () => {
-      try {
-        await window.api.demoLoginStudent();
-        window.location.reload();
-      } catch (err) {
-        window.SkillZenUI.toast(err.message, 'error');
-      }
-    });
   }
 }
 

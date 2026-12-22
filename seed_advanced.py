@@ -788,7 +788,7 @@ def seed_platform_analytics():
 
 
 def seed_demo_students():
-    """Upsert demo student profiles with default demo password ('demo123')."""
+    """Upsert sample student analytics profiles (login disabled without password)."""
     print("\nSeeding Demo Students...")
     demo_students = [
         {
@@ -872,7 +872,6 @@ def seed_demo_students():
                 college=data['college'],
                 profile_views=random.randint(12, 48),
             )
-            student.set_password('demo123')
             student.set_technical_skills(data['technical_skills'])
             student.set_programming_languages(data['programming_languages'])
             student.set_non_technical_skills(data['non_technical_skills'])
@@ -881,8 +880,8 @@ def seed_demo_students():
             student.calculate_completeness()
             db.session.add(student)
         else:
-            if not student.password_hash:
-                student.set_password('demo123')
+            if student.password_hash and student.check_password('demo123'):
+                student.password_hash = None
             if not student.usn:
                 student.usn = data['usn']
             if not student.sgpa:

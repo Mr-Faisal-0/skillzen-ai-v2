@@ -135,6 +135,7 @@ def sync_docs_seed(output_path=None):
     seed_obj['programmingLanguages'] = PROGRAMMING_LANGUAGES_CATALOG
     seed_obj['nonTechnicalSkills'] = NON_TECHNICAL_SKILLS_CATALOG
     seed_obj['skillSynonyms'] = SKILL_SYNONYMS
+    seed_obj.pop('demoStudent', None)
 
     active_companies = Company.query.filter_by(is_active=True).order_by(Company.id.asc()).all()
     if active_companies:

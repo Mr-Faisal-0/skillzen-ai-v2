@@ -101,7 +101,7 @@ def create_app(config_overrides=None):
 
         if not app.config.get('TESTING'):
             try:
-                from app.models import Admin, Company, LearningPath
+                from app.models import Admin, Company, LearningPath, StudentProfileExtended
                 admin_email = app.config['ADMIN_EMAIL']
                 admin_password = os.getenv('ADMIN_PASSWORD', 'adminskillzen@123')
                 admin = Admin.query.filter(
@@ -114,6 +114,14 @@ def create_app(config_overrides=None):
                     admin.username = admin_email
                     admin.email = admin_email
                 admin.set_password(admin_password)
+
+                if os.getenv('ALLOW_DEMO_LOGIN', 'false').lower() != 'true':
+                    for demo_stu in StudentProfileExtended.query.filter(
+                        StudentProfileExtended.user_id.in_(['student_demo_1', 'student_demo_2', 'student_demo_3'])
+                    ).all():
+                        if demo_stu.password_hash and demo_stu.check_password('demo123'):
+                            demo_stu.password_hash = None
+
                 db.session.commit()
 
                 if Company.query.count() == 0 or LearningPath.query.count() == 0:

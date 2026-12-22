@@ -731,25 +731,14 @@ class ProfileManager {
           <i class="fas fa-user-graduate"></i>
         </div>
         <h2>Sign In to View Your Profile</h2>
-        <p style="margin: 0.75rem 0 2rem;">Create a VTU student account or use the instant demo account to manage skills, projects, resumes, and applications.</p>
+        <p style="margin: 0.75rem 0 2rem;">Create a VTU student account or sign in to manage skills, projects, resumes, and applications.</p>
         <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
           <a href="/login?next=/profile" class="btn btn-primary">
             <i class="fas fa-sign-in-alt"></i> Student Sign In / Register
           </a>
-          <button type="button" class="btn btn-glass" id="quick-demo-profile-btn">
-            <i class="fas fa-bolt"></i> Try Demo Student
-          </button>
         </div>
       </div>
     `;
-    document.getElementById('quick-demo-profile-btn')?.addEventListener('click', async () => {
-      try {
-        await window.api.demoLoginStudent();
-        window.location.reload();
-      } catch (err) {
-        window.SkillZenUI.toast(err.message || 'Demo login unavailable', 'error');
-      }
-    });
   }
 }
 

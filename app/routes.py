@@ -521,8 +521,8 @@ def student_login():
 
 @auth_bp.route('/student/demo', methods=['POST'])
 def student_demo_login():
-    """Quick sign-in to the seeded demo student for evaluation."""
-    if os.getenv('ALLOW_DEMO_LOGIN', 'true').lower() != 'true':
+    """Demo student quick sign-in (disabled by default)."""
+    if os.getenv('ALLOW_DEMO_LOGIN', 'false').lower() != 'true':
         return jsonify({'error': 'Demo login is disabled'}), 403
 
     student = StudentProfileExtended.query.filter_by(user_id='student_demo_1').first()

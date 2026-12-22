@@ -72,7 +72,7 @@
     <form id="unified-login-form">
       <div class="form-group">
         <label class="form-label">Email, VTU USN, or Username</label>
-        <input type="text" id="login-identifier" class="form-input" placeholder="e.g. rahul.sharma@vtu.ac.in or 1BM22CS101" required>
+        <input type="text" id="login-identifier" class="form-input" placeholder="e.g. student@vtu.ac.in or 1BM22CS001" required>
       </div>
       <div class="form-group">
         <label class="form-label">Password</label>
@@ -81,15 +81,6 @@
       <button type="submit" class="btn btn-primary" style="width: 100%;">
         <i class="fas fa-sign-in-alt"></i> Log in
       </button>
-
-      <div style="margin-top: 1rem; text-align: center;">
-        <button type="button" class="btn btn-glass" id="demo-login-btn" style="width: 100%;">
-          <i class="fas fa-bolt"></i> Quick Demo Student Log in (Rahul Sharma)
-        </button>
-        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.5rem;">
-          Demo student: <code>rahul.sharma@vtu.ac.in</code> / <code>demo123</code>
-        </div>
-      </div>
     </form>
 
     <!-- Student Registration Form -->
@@ -176,16 +167,6 @@
         }
       } catch (err) {
         window.SkillZenUI.toast(err.message || 'Invalid credentials', 'error');
-      }
-    });
-
-    document.getElementById('demo-login-btn')?.addEventListener('click', async () => {
-      try {
-        await window.api.demoLoginStudent();
-        window.SkillZenUI.toast('Signed in as Rahul Sharma (Demo)', 'success');
-        window.location.href = studentNext || '/student-dashboard';
-      } catch (err) {
-        window.SkillZenUI.toast(err.message || 'Demo login failed', 'error');
       }
     });
 

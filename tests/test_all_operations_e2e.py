@@ -78,12 +78,6 @@ class AllOperationsE2ETestCase(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         return resp
 
-    def _login_demo_student(self, client=None):
-        c = client or self.client
-        resp = c.post('/auth/student/demo')
-        self.assertEqual(resp.status_code, 200)
-        return resp
-
     # 1. AI Engine & Helper Functions
     def test_standard_ai_helpers_and_methods(self):
         self.assertEqual(normalize_skill('ML'), 'machine learning')
@@ -318,26 +312,40 @@ class AllOperationsE2ETestCase(unittest.TestCase):
         self.assertEqual(self.client.post('/auth/logout').status_code, 200)
         self.assertFalse(self.client.get('/auth/check').get_json()['authenticated'])
 
-        # Unified login -> Demo student (email, USN, invalid)
-        resp = self.client.post('/auth/unified-login', json={
+        # Verify demo login is disabled and removed credential cannot sign in
+        self.assertEqual(self.client.post('/auth/student/demo').status_code, 403)
+        self.assertEqual(self.client.post('/auth/unified-login', json={
             'identifier': 'rahul.sharma@vtu.ac.in',
             'password': os.getenv('DEMO_STUDENT_PASSWORD', 'demo123'),
+        }).status_code, 401)
+
+        # Register real student account and verify unified + USN login
+        reg_resp = self.client.post('/auth/student/register', json={
+            'full_name': 'E2E Registered Student',
+            'email': 'e2e.student@vtu.ac.in',
+            'usn': '1VT23CS088',
+            'password': 'StudentPass123!',
+            'cgpa': 8.5,
+            'sgpa': 8.7,
+        })
+        self.assertEqual(reg_resp.status_code, 201)
+        self.client.post('/auth/student/logout')
+
+        resp = self.client.post('/auth/unified-login', json={
+            'identifier': 'e2e.student@vtu.ac.in',
+            'password': 'StudentPass123!',
         })
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.get_json()['redirect'], '/student-dashboard')
         self.client.post('/auth/student/logout')
 
         # Student login by USN
-        with self.app.app_context():
-            demo_student = StudentProfileExtended.query.filter_by(user_id='student_demo_1').first()
-            usn = demo_student.usn
-        if usn:
-            resp = self.client.post('/auth/student/login', json={
-                'identifier': usn,
-                'password': os.getenv('DEMO_STUDENT_PASSWORD', 'demo123'),
-            })
-            self.assertEqual(resp.status_code, 200)
-            self.client.post('/auth/student/logout')
+        resp = self.client.post('/auth/student/login', json={
+            'identifier': '1VT23CS088',
+            'password': 'StudentPass123!',
+        })
+        self.assertEqual(resp.status_code, 200)
+        self.client.post('/auth/student/logout')
 
         # Create profile via /profile/create
         create_resp = self.client.post('/profile/create', json={

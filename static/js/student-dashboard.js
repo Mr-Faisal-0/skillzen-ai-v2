@@ -298,20 +298,9 @@ class StudentDashboardController {
           <a href="/login?next=/student-dashboard" class="btn btn-primary">
             <i class="fas fa-sign-in-alt"></i> Login / Create Account
           </a>
-          <button type="button" class="btn btn-glass" id="sd-demo-btn">
-            <i class="fas fa-bolt"></i> Try Demo Student
-          </button>
         </div>
       </div>
     `;
-    document.getElementById('sd-demo-btn')?.addEventListener('click', async () => {
-      try {
-        await window.api.demoLoginStudent();
-        window.location.reload();
-      } catch (err) {
-        window.SkillZenUI.toast(err.message || 'Demo login unavailable', 'error');
-      }
-    });
   }
 }
 
