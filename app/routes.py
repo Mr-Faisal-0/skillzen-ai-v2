@@ -11,7 +11,7 @@ import uuid
 from functools import wraps
 from urllib.parse import urlparse
 
-from flask import Blueprint, current_app, jsonify, redirect, render_template, request, send_from_directory, session, url_for
+from flask import Blueprint, Response, current_app, jsonify, redirect, render_template, request, send_from_directory, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.utils import secure_filename
 
@@ -22,6 +22,7 @@ from app.ai_engine import (
     TECHNICAL_SKILL_CATEGORIES,
     TECHNICAL_SKILLS_CATALOG,
     SkillZenAI,
+    infer_skills_from_domain,
     normalize_skill,
 )
 from app.ai_engine_advanced import AdvancedAI
@@ -114,6 +115,54 @@ def _student_login_required(fn):
             return jsonify({'error': 'Student authentication required'}), 401
         return fn(*args, **kwargs)
     return wrapper
+
+
+def _paginate_items(items, page=1, per_page=24):
+    """Slice a list deterministically and return pagination metadata."""
+    total_items = len(items)
+    per_page = max(1, min(int(per_page), 200))
+    total_pages = max(1, (total_items + per_page - 1) // per_page)
+    page = max(1, min(int(page), total_pages))
+    start = (page - 1) * per_page
+    end = start + per_page
+    return items[start:end], {
+        'page': page,
+        'per_page': per_page,
+        'total_items': total_items,
+        'total_pages': total_pages,
+        'has_next': page < total_pages,
+        'has_prev': page > 1,
+    }
+
+
+def _retrain_ai_from_db():
+    """Rebuild TF-IDF ontology across active DB companies."""
+    active_companies = Company.query.filter_by(is_active=True).all()
+    return advanced_ai.train_ontology(extra_companies=active_companies)
+
+
+def _split_csv_list(raw):
+    return [s.strip() for s in str(raw or '').split(',') if s.strip()]
+
+
+def _safe_float(raw, default=6.0):
+    try:
+        val = float(str(raw).strip())
+        return max(0.0, min(10.0, val))
+    except (TypeError, ValueError):
+        return default
+
+
+def _normalize_csv_row(row):
+    return {str(k).strip().lower(): (v.strip() if isinstance(v, str) else v) for k, v in row.items() if k is not None}
+
+
+def _csv_val(norm_row, *keys):
+    for k in keys:
+        val = norm_row.get(k)
+        if val not in (None, ''):
+            return str(val).strip()
+    return ''
 
 
 def _serialize_application(app_obj, include_student=False):
@@ -566,15 +615,41 @@ def get_recommendations():
                 for a in Application.query.filter_by(student_id=current_student.user_id).all()
             ]
 
+        total_matched = len(recommendations)
+        eligible_count = len([r for r in recommendations if r['eligible']])
+        top_score = recommendations[0]['scores']['total_score'] if recommendations else 0.0
+        ai_label = recommendations[0]['ai_engine'] if recommendations else ('TF-IDF' if use_advanced else 'Standard AI')
+
+        req_page = data.get('page')
+        req_per_page = data.get('per_page')
+        if req_page is not None or req_per_page is not None:
+            paged_recs, pagination = _paginate_items(
+                recommendations,
+                page=req_page or 1,
+                per_page=req_per_page or 18,
+            )
+        else:
+            paged_recs = recommendations
+            pagination = {
+                'page': 1,
+                'per_page': max(1, total_matched),
+                'total_items': total_matched,
+                'total_pages': 1,
+                'has_next': False,
+                'has_prev': False,
+            }
+
         return jsonify({
             'success': True,
             'student_data': student_data,
-            'recommendations': recommendations,
+            'recommendations': paged_recs,
             'total_companies': len(companies),
-            'matched_companies': len(recommendations),
-            'eligible_companies': len([r for r in recommendations if r['eligible']]),
+            'matched_companies': total_matched,
+            'eligible_companies': eligible_count,
+            'top_score': float(top_score),
+            'pagination': pagination,
             'applied_company_ids': applied_company_ids,
-            'ai_engine': recommendations[0]['ai_engine'] if recommendations else ('TF-IDF' if use_advanced else 'Standard AI'),
+            'ai_engine': ai_label,
         }), 200
     except Exception as e:
         return jsonify({'error': str(e)}), 500
@@ -961,8 +1036,44 @@ def get_timeline_data():
 @login_required
 def get_companies():
     try:
-        companies = Company.query.order_by(Company.created_at.desc()).all()
-        return jsonify({'companies': [c.to_dict() for c in companies]}), 200
+        all_companies = Company.query.order_by(Company.created_at.desc()).all()
+        summary = {
+            'total': len(all_companies),
+            'active': sum(1 for c in all_companies if c.is_active),
+            'vtu_approved': sum(1 for c in all_companies if c.vtu_approved),
+        }
+
+        search = (request.args.get('search') or '').strip().lower()
+        vtu_only = request.args.get('vtu_only', '').lower() in ('true', '1', 'yes')
+
+        filtered = all_companies
+        if vtu_only:
+            filtered = [c for c in filtered if c.vtu_approved]
+        if search:
+            filtered = [
+                c for c in filtered
+                if search in ' '.join([
+                    c.name or '',
+                    c.location or '',
+                    c.description or '',
+                    ' '.join(c.get_technical_skills()),
+                ]).lower()
+            ]
+
+        page = request.args.get('page', type=int)
+        per_page = request.args.get('per_page', type=int)
+        if page is not None or per_page is not None:
+            paged, pagination = _paginate_items(filtered, page or 1, per_page or 25)
+            return jsonify({
+                'companies': [c.to_dict() for c in paged],
+                'pagination': pagination,
+                'summary': summary,
+            }), 200
+
+        return jsonify({
+            'companies': [c.to_dict() for c in filtered],
+            'summary': summary,
+        }), 200
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -987,6 +1098,21 @@ def add_company():
         if website and not _is_valid_http_url(website):
             return jsonify({'error': 'Website must start with http:// or https://'}), 400
 
+        internyet_url = (data.get('internyet_url') or '').strip() or None
+        if internyet_url and not _is_valid_http_url(internyet_url):
+            return jsonify({'error': 'Internyet URL must start with http:// or https://'}), 400
+
+        tech_skills = list(data.get('technical_skills') or [])
+        prog_langs = list(data.get('programming_languages') or [])
+        soft_skills = list(data.get('non_technical_skills') or [])
+        if not tech_skills and (data.get('domain') or data.get('description')):
+            inferred_tech, inferred_langs, inferred_soft = infer_skills_from_domain(
+                data.get('domain') or data.get('description')
+            )
+            tech_skills = inferred_tech
+            prog_langs = prog_langs or inferred_langs
+            soft_skills = soft_skills or inferred_soft
+
         company = Company(
             name=name,
             description=data.get('description'),
@@ -994,6 +1120,7 @@ def add_company():
             email=data.get('email'),
             phone=data.get('phone'),
             website=website,
+            internyet_url=internyet_url,
             min_cgpa=min_cgpa,
             min_sgpa=min_sgpa,
             internship_duration=data.get('duration'),
@@ -1001,15 +1128,16 @@ def add_company():
             is_active=bool(data.get('is_active', True)),
             vtu_approved=bool(data.get('vtu_approved', True)),
         )
-        company.set_technical_skills(data.get('technical_skills', []))
-        company.set_non_technical_skills(data.get('non_technical_skills', []))
-        company.set_programming_languages(data.get('programming_languages', []))
+        company.set_technical_skills(tech_skills)
+        company.set_non_technical_skills(soft_skills)
+        company.set_programming_languages(prog_langs)
 
         db.session.add(company)
         db.session.commit()
 
         analytics.update_skill_trends()
         analytics.record_daily_snapshot()
+        _retrain_ai_from_db()
 
         return jsonify({
             'message': 'Company added successfully',
@@ -1044,6 +1172,11 @@ def update_company(company_id):
 
         if 'website' in data and data['website'] and not _is_valid_http_url(data['website']):
             return jsonify({'error': 'Website must start with http:// or https://'}), 400
+        if 'internyet_url' in data:
+            iurl = (data['internyet_url'] or '').strip() or None
+            if iurl and not _is_valid_http_url(iurl):
+                return jsonify({'error': 'Internyet URL must start with http:// or https://'}), 400
+            company.internyet_url = iurl
 
         for field in ('name', 'description', 'location', 'email', 'phone', 'website', 'stipend_range'):
             if field in data:
@@ -1066,6 +1199,7 @@ def update_company(company_id):
         db.session.commit()
         analytics.update_skill_trends()
         analytics.record_daily_snapshot()
+        _retrain_ai_from_db()
 
         return jsonify({'message': 'Company updated successfully', 'company': company.to_dict()}), 200
     except Exception as e:
@@ -1087,6 +1221,7 @@ def delete_company(company_id):
 
         analytics.update_skill_trends()
         analytics.record_daily_snapshot()
+        _retrain_ai_from_db()
 
         return jsonify({'message': 'Company deleted successfully'}), 200
     except Exception as e:
@@ -1094,10 +1229,44 @@ def delete_company(company_id):
         return jsonify({'error': str(e)}), 500
 
 
+@admin_bp.route('/companies/csv-template', methods=['GET'])
+@login_required
+def download_companies_csv_template():
+    """Download a sample CSV template compatible with VTU Internyet / bulk imports."""
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow([
+        'Name', 'Domain', 'Location', 'Description', 'Min CGPA', 'Min SGPA',
+        'Duration', 'Stipend', 'Technical Skills', 'Programming Languages',
+        'Non-Technical Skills', 'Website', 'Internyet URL', 'Email', 'Phone',
+        'Active', 'VTU Approved',
+    ])
+    writer.writerow([
+        'Sample VTU AI Tech Pvt Ltd', 'AI & Data Science', 'Bangalore, Karnataka',
+        'VTU internship track in GenAI, RAG pipelines, and Python backends', '7.0', '7.0',
+        '6 months', '25,000 - 35,000', 'Generative AI, RAG & Vector DBs, FastAPI, SQL',
+        'Python, SQL', 'Communication, Problem Solving',
+        'https://example-vtu-partner.in', 'https://vtu.internyet.in/companies',
+        'careers@example-vtu-partner.in', '+91-80-40000000', 'True', 'True',
+    ])
+    writer.writerow([
+        'Sample Embedded VLSI Systems', 'Embedded & VLSI', 'Mysuru, Karnataka',
+        'VLSI RTL verification, ESP32 firmware, and automotive CAN systems', '6.5', '6.5',
+        '6 months', '18,000 - 25,000', '', '', '',
+        'https://example-vtu-embedded.in', 'https://vtu.internyet.in/companies',
+        'hr@example-vtu-embedded.in', '+91-821-2000000', 'True', 'True',
+    ])
+    return Response(
+        output.getvalue(),
+        mimetype='text/csv; charset=utf-8',
+        headers={'Content-Disposition': 'attachment; filename=vtu_companies_template.csv'},
+    )
+
+
 @admin_bp.route('/companies/import-csv', methods=['POST'])
 @login_required
 def import_companies_csv():
-    """Bulk import companies from a CSV upload."""
+    """Bulk import or upsert VTU companies from CSV with domain skill inference & auto AI retrain."""
     if 'file' not in request.files:
         return jsonify({'error': 'No CSV file provided'}), 400
     file = request.files['file']
@@ -1105,40 +1274,119 @@ def import_companies_csv():
         return jsonify({'error': 'Please upload a .csv file'}), 400
 
     try:
+        upsert = (request.form.get('upsert') or request.args.get('upsert') or 'true').lower() != 'false'
         stream = io.StringIO(file.stream.read().decode('utf-8-sig'))
         reader = csv.DictReader(stream)
+
+        existing_map = {
+            (c.name or '').strip().lower(): c
+            for c in Company.query.all()
+            if (c.name or '').strip()
+        }
+
         imported = 0
-        for row in reader:
-            name = (row.get('Name') or row.get('name') or '').strip()
+        updated = 0
+        skipped = 0
+
+        for raw_row in reader:
+            row = _normalize_csv_row(raw_row)
+            name = _csv_val(row, 'name', 'company name', 'company', 'organization')
             if not name:
+                skipped += 1
                 continue
-            tech = [s.strip() for s in (row.get('Technical Skills') or '').split(',') if s.strip()]
-            langs = [s.strip() for s in (row.get('Programming Languages') or '').split(',') if s.strip()]
-            soft = [s.strip() for s in (row.get('Non-Technical Skills') or '').split(',') if s.strip()]
+
+            domain = _csv_val(row, 'domain', 'category', 'sector', 'branch')
+            description = _csv_val(row, 'description', 'about', 'role') or (f'{domain} internship opportunity' if domain else '')
+            location = _csv_val(row, 'location', 'city', 'address') or None
+            email = _csv_val(row, 'email', 'contact email') or None
+            phone = _csv_val(row, 'phone', 'contact') or None
+
+            raw_website = _csv_val(row, 'website', 'company website', 'url')
+            website = raw_website if (raw_website and _is_valid_http_url(raw_website)) else None
+
+            raw_internyet = _csv_val(row, 'internyet url', 'internyet_url', 'vtu url', 'vtu link', 'apply url')
+            internyet_url = raw_internyet if (raw_internyet and _is_valid_http_url(raw_internyet)) else None
+
+            tech = _split_csv_list(_csv_val(row, 'technical skills', 'technical_skills', 'skills'))
+            langs = _split_csv_list(_csv_val(row, 'programming languages', 'programming_languages', 'languages'))
+            soft = _split_csv_list(_csv_val(row, 'non-technical skills', 'non_technical_skills', 'soft skills'))
+
+            if not tech:
+                inf_tech, inf_langs, inf_soft = infer_skills_from_domain(domain or description or name)
+                tech = inf_tech
+                langs = langs or inf_langs
+                soft = soft or inf_soft
+
+            min_cgpa = _safe_float(_csv_val(row, 'min cgpa', 'min_cgpa', 'minimum cgpa', 'cgpa'), 6.0)
+            min_sgpa = _safe_float(_csv_val(row, 'min sgpa', 'min_sgpa', 'minimum sgpa', 'sgpa'), min_cgpa)
+            duration = _csv_val(row, 'duration', 'internship duration') or None
+            stipend = _csv_val(row, 'stipend', 'stipend range', 'stipend_range') or None
+            is_active = (_csv_val(row, 'active', 'is_active') or 'true').lower() in ('true', '1', 'yes')
+            vtu_approved = (_csv_val(row, 'vtu approved', 'vtu_approved') or 'true').lower() in ('true', '1', 'yes')
+
+            key = name.lower()
+            existing = existing_map.get(key)
+            if existing:
+                if not upsert:
+                    skipped += 1
+                    continue
+                existing.description = description or existing.description
+                existing.location = location or existing.location
+                existing.email = email or existing.email
+                existing.phone = phone or existing.phone
+                existing.website = website or existing.website
+                existing.internyet_url = internyet_url or existing.internyet_url
+                existing.min_cgpa = min_cgpa
+                existing.min_sgpa = min_sgpa
+                existing.internship_duration = duration or existing.internship_duration
+                existing.stipend_range = stipend or existing.stipend_range
+                existing.is_active = is_active
+                existing.vtu_approved = vtu_approved
+                existing.set_technical_skills(tech)
+                existing.set_programming_languages(langs)
+                existing.set_non_technical_skills(soft)
+                updated += 1
+                continue
+
             company = Company(
                 name=name,
-                location=(row.get('Location') or '').strip() or None,
-                email=(row.get('Email') or '').strip() or None,
-                phone=(row.get('Phone') or '').strip() or None,
-                website=(row.get('Website') or '').strip() or None,
-                min_cgpa=float(row.get('Min CGPA') or 6.0),
-                min_sgpa=float(row.get('Min SGPA') or 6.0),
-                internship_duration=(row.get('Duration') or '').strip() or None,
-                stipend_range=(row.get('Stipend') or '').strip() or None,
-                is_active=str(row.get('Active', 'True')).strip().lower() in ('true', '1', 'yes'),
-                vtu_approved=str(row.get('VTU Approved', 'True')).strip().lower() in ('true', '1', 'yes'),
+                description=description or None,
+                location=location,
+                email=email,
+                phone=phone,
+                website=website,
+                internyet_url=internyet_url,
+                min_cgpa=min_cgpa,
+                min_sgpa=min_sgpa,
+                internship_duration=duration,
+                stipend_range=stipend,
+                is_active=is_active,
+                vtu_approved=vtu_approved,
             )
             company.set_technical_skills(tech)
             company.set_programming_languages(langs)
             company.set_non_technical_skills(soft)
             db.session.add(company)
+            existing_map[key] = company
             imported += 1
 
         db.session.commit()
         analytics.update_skill_trends()
         analytics.record_daily_snapshot()
+        vocab_size = _retrain_ai_from_db()
 
-        return jsonify({'message': f'Imported {imported} companies', 'imported': imported}), 201
+        summary_msg = f'Imported {imported} new, updated {updated} existing companies'
+        if skipped:
+            summary_msg += f' ({skipped} skipped)'
+
+        return jsonify({
+            'message': summary_msg,
+            'imported': imported,
+            'updated': updated,
+            'skipped': skipped,
+            'vocab_size': vocab_size,
+            'total_companies': Company.query.count(),
+        }), 201
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500

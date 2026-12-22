@@ -126,7 +126,7 @@ class StudentDashboardController {
   renderMatches(recs) {
     const container = document.getElementById('sd-matches-list');
     if (!container) return;
-    const { escapeHtml } = window.SkillZenUI;
+    const { escapeHtml, safeUrl } = window.SkillZenUI;
 
     if (!recs.length) {
       container.innerHTML = '<p style="color: var(--text-muted);">No companies listed yet. Try adding skills on your profile.</p>';
@@ -138,6 +138,9 @@ class StudentDashboardController {
         const c = rec.company;
         const score = Number(rec.scores.total_score || 0);
         const applied = this.appliedIds.has(c.id);
+        const vtuHref = safeUrl(
+          c.apply_url || c.internyet_url || (c.vtu_approved ? 'https://vtu.internyet.in/companies' : c.website)
+        );
         const missing = [
           ...(rec.scores.tech_skills_missing || []),
           ...(rec.scores.lang_missing || []),
@@ -171,6 +174,9 @@ class StudentDashboardController {
             onclick="studentDashboard.quickApply(${c.id})">
             <i class="fas ${applied ? 'fa-check' : 'fa-paper-plane'}"></i> ${applied ? 'Tracked' : 'Apply & Track'}
           </button>
+          ${c.vtu_approved ? `<a href="${vtuHref}" target="_blank" rel="noopener noreferrer" class="btn btn-glass btn-sm">
+            <i class="fas fa-graduation-cap"></i> Apply on VTU Internyet
+          </a>` : ''}
         </div>
       </div>
     `;

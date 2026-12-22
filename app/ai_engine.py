@@ -4,7 +4,7 @@ SkillZen AI - Standard AI Recommendation Engine, Skill Taxonomy & Shared Utiliti
 
 import re
 
-# Structured multi-domain skill taxonomy
+# Structured multi-domain VTU skill taxonomy (Engineering B.E./B.Tech, MCA, MBA)
 TECHNICAL_SKILL_CATEGORIES = {
     'Software, AI & Data': {
         'Programming & Development': [
@@ -13,60 +13,77 @@ TECHNICAL_SKILL_CATEGORIES = {
             'Vue.js', 'Next.js', 'Node.js', 'Express.js', 'Django', 'Flask',
             'FastAPI', 'Spring Boot', 'ASP.NET', 'Android Development',
             'iOS Development', 'React Native', 'Flutter', 'Git', 'GitHub',
-            'GitLab', 'Testing',
+            'GitLab', 'Testing', 'Software Testing', 'Selenium', 'Playwright',
         ],
         'AI & Automation': [
-            'Machine Learning', 'Deep Learning', 'Generative AI',
-            'Prompt Engineering', 'Workflow Automation', 'NLP', 'Computer Vision',
+            'Machine Learning', 'Deep Learning', 'Generative AI', 'Agentic AI',
+            'Prompt Engineering', 'RAG & Vector DBs', 'LangChain', 'LLM Fine-Tuning',
+            'Workflow Automation', 'NLP', 'Computer Vision', 'OpenCV', 'Edge AI',
             'TensorFlow', 'PyTorch', 'Scikit-learn',
         ],
         'Data & Databases': [
             'SQL', 'MySQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Oracle',
             'SQL Server', 'Firebase', 'Cassandra', 'DynamoDB', 'Pandas',
-            'NumPy', 'Data Analysis', 'Data Engineering',
+            'NumPy', 'Apache Spark', 'Airflow', 'Power BI', 'Tableau',
+            'Data Analysis', 'Data Engineering',
             'Business Intelligence', 'Data Visualization',
         ],
     },
     'Cloud, Security & IT': {
         'Cloud & DevOps': [
-            'Cloud Computing', 'Multi-Cloud', 'FinOps', 'AWS', 'Azure',
-            'Google Cloud', 'CI/CD', 'Containerization', 'Docker',
-            'Kubernetes', 'Jenkins', 'Infrastructure as Code', 'Terraform',
+            'Cloud Computing', 'Cloud Architecture', 'Multi-Cloud', 'FinOps',
+            'AWS', 'AWS Lambda', 'Azure', 'Google Cloud', 'CI/CD',
+            'Containerization', 'Docker', 'Kubernetes', 'Jenkins',
+            'Infrastructure as Code', 'Terraform', 'Linux Administration',
         ],
         'Cybersecurity': [
             'Cybersecurity', 'Threat Detection', 'Zero-Trust Security',
-            'Encryption', 'Network & System Defense',
+            'Encryption', 'Network & System Defense', 'Ethical Hacking',
+            'Penetration Testing', 'Cyber Risk Assessment',
         ],
         'IT & Systems': [
             'Networking', 'Operating Systems', 'Hardware Troubleshooting',
             'IT Governance',
         ],
     },
+    'Core Engineering, IoT & Hardware': {
+        'Embedded, VLSI & IoT': [
+            'Embedded Systems', 'IoT', 'VLSI Design', 'Verilog & VHDL',
+            'FPGA Design', 'PCB Design', 'Arduino & ESP32', 'Raspberry Pi',
+            'Microcontrollers', 'AUTOSAR & CAN Bus', 'PLC & SCADA',
+            'MATLAB & Simulink', 'Signal Processing', 'Power Electronics',
+            'EV Technology',
+        ],
+        'Mechanical, Robotics & Civil': [
+            'AutoCAD', 'SolidWorks', 'CATIA', 'ANSYS', 'CAD/Design Tools',
+            '3D Printing', 'Robotics & ROS', 'STAAD.Pro', 'Revit & BIM',
+            'CNC & Manufacturing', 'Equipment Maintenance', 'Safety Compliance',
+        ],
+    },
     'Design, Product & Business Tools': {
         'Design & UX': [
             'UI/UX Design', 'Wireframing', 'Prototyping', 'Figma', 'Adobe XD',
-            'Graphic Design', 'Video Editing',
+            'Graphic Design', 'Video Editing', '3D Modeling & Blender',
         ],
         'Marketing & Analytics': [
             'SEO', 'Digital Marketing Analytics', 'Campaign Tracking',
             'CRM Platforms',
         ],
         'Project & Office Productivity': [
-            'Agile/Scrum Tools', 'Agile', 'Scrum', 'Spreadsheets',
-            'Presentations', 'Technical Documentation',
+            'Agile/Scrum Tools', 'Agile', 'Scrum', 'Product Management',
+            'Spreadsheets', 'Microsoft Excel', 'Presentations',
+            'PowerPoint & Reporting', 'Technical Documentation',
         ],
     },
     'Industry-Specific Skills': {
-        'Healthcare': [
-            'Operating Medical Equipment', 'Taking Vital Signs',
-            'Electronic Health Records',
-        ],
-        'Finance & Operations': [
+        'Finance, MBA & Operations': [
             'Accounting Software', 'Financial Modeling',
-            'Supply Chain & ERP Systems',
+            'Supply Chain & ERP Systems', 'HR & Talent Acquisition',
+            'Operations Management', 'Business Analytics', 'Business Strategy',
         ],
-        'Engineering & Trades': [
-            'CAD/Design Tools', 'Equipment Maintenance', 'Safety Compliance',
+        'Healthcare & BioTech': [
+            'Operating Medical Equipment', 'Taking Vital Signs',
+            'Electronic Health Records', 'Bioinformatics',
         ],
     },
 }
@@ -82,18 +99,21 @@ PROGRAMMING_LANGUAGES_CATALOG = sorted([
     'Python', 'Java', 'JavaScript', 'TypeScript', 'C++', 'C', 'C#',
     'Go', 'Rust', 'Kotlin', 'Swift', 'Dart', 'SQL', 'R', 'MATLAB',
     'Scala', 'Ruby', 'PHP', 'Perl', 'Shell Script', 'HTML/CSS',
-    'Julia', 'SAS', 'VBA', 'Solidity',
+    'Julia', 'SAS', 'VBA', 'Solidity', 'Verilog', 'VHDL',
+    'Embedded C', 'Assembly', 'PL/SQL',
 ])
 
 NON_TECHNICAL_SKILLS_CATALOG = sorted([
     'Communication', 'Leadership', 'Teamwork', 'Problem Solving',
     'Critical Thinking', 'Time Management', 'Adaptability', 'Creativity',
     'Presentation Skills', 'Project Management', 'Research', 'Documentation',
-    'Analytical Skills', 'Decision Making', 'Conflict Resolution', 'Innovation',
-    'Negotiation', 'Stakeholder Management', 'Client Communication',
-    'Strategic Thinking', 'Attention to Detail', 'Mentoring',
-    'Cross-Functional Collaboration', 'Emotional Intelligence', 'Agile Mindset',
-    'Financial Acumen', 'Patient Care & Empathy', 'Safety & Compliance Mindset',
+    'Technical Writing', 'Analytical Skills', 'Decision Making',
+    'Conflict Resolution', 'Innovation', 'Negotiation',
+    'Stakeholder Management', 'Client Communication', 'Strategic Thinking',
+    'Attention to Detail', 'Mentoring', 'Cross-Functional Collaboration',
+    'Cross-Cultural Teamwork', 'Emotional Intelligence', 'Agile Mindset',
+    'Design Thinking', 'Interview Readiness', 'Financial Acumen',
+    'Patient Care & Empathy', 'Safety & Compliance Mindset',
 ])
 
 # Canonical skill mapping -> list of recognized synonyms (all lowercase)
@@ -125,14 +145,21 @@ SKILL_SYNONYMS = {
     'ios development': ['ios'],
     'git': ['version control'],
     'testing': ['qa', 'unit testing', 'automation testing'],
+    'software testing': ['manual testing', 'qa testing', 'test automation'],
+    'selenium': ['selenium webdriver'],
+    'playwright': ['playwright testing'],
 
     'machine learning': ['ml', 'artificial intelligence', 'ai'],
     'deep learning': ['dl', 'neural networks', 'nn'],
     'generative ai': ['genai', 'gen ai', 'llm', 'llms', 'large language models'],
+    'agentic ai': ['ai agents', 'multi-agent', 'autonomous agents'],
+    'rag & vector dbs': ['rag', 'retrieval augmented generation', 'vector db', 'pinecone', 'chromadb', 'faiss'],
     'prompt engineering': ['prompting', 'prompt design'],
     'workflow automation': ['automation', 'rpa', 'zapier', 'n8n', 'make'],
     'nlp': ['natural language processing', 'text processing'],
     'computer vision': ['cv', 'image processing'],
+    'opencv': ['open cv'],
+    'edge ai': ['tinyml', 'edge computing ai'],
     'scikit-learn': ['sklearn', 'scikit learn'],
     'tensorflow': ['tf'],
     'pytorch': ['torch'],
@@ -142,6 +169,8 @@ SKILL_SYNONYMS = {
     'postgresql': ['postgres', 'psql'],
     'mongodb': ['mongo', 'mongo db'],
     'sql server': ['mssql', 'microsoft sql server'],
+    'apache spark': ['spark', 'pyspark'],
+    'power bi': ['powerbi'],
     'data analysis': ['data analytics', 'analytics'],
     'data engineering': ['etl', 'data pipelines', 'airflow', 'spark'],
     'business intelligence': ['bi', 'power bi', 'looker'],
@@ -149,9 +178,11 @@ SKILL_SYNONYMS = {
 
     # Cloud, Security & IT
     'cloud computing': ['cloud', 'multi cloud'],
+    'cloud architecture': ['cloud design', 'solutions architecture'],
     'multi-cloud': ['multi cloud', 'hybrid cloud'],
     'finops': ['cloud finops', 'cloud cost optimization'],
     'aws': ['amazon web services', 'amazon cloud'],
+    'aws lambda': ['serverless', 'lambda'],
     'azure': ['microsoft azure', 'ms azure'],
     'google cloud': ['gcp', 'google cloud platform'],
     'ci/cd': ['cicd', 'continuous integration', 'continuous deployment'],
@@ -159,15 +190,48 @@ SKILL_SYNONYMS = {
     'docker': ['docker containers'],
     'kubernetes': ['k8s'],
     'infrastructure as code': ['iac', 'cloudformation', 'ansible'],
+    'linux administration': ['linux admin', 'ubuntu', 'centos', 'rhel'],
     'cybersecurity': ['cyber security', 'security', 'infosec'],
     'threat detection': ['soc', 'siem', 'threat hunting'],
     'zero-trust security': ['zero trust', 'ztna'],
     'encryption': ['cryptography', 'tls', 'pki'],
     'network & system defense': ['network and system defense', 'endpoint security', 'firewall'],
+    'ethical hacking': ['ceh', 'red teaming'],
+    'penetration testing': ['pentest', 'pentesting', 'vapt'],
+    'cyber risk assessment': ['risk assessment', 'security audit'],
     'networking': ['tcp/ip', 'dns', 'computer networks'],
     'operating systems': ['linux', 'unix', 'windows server'],
     'hardware troubleshooting': ['hardware repair', 'pc troubleshooting'],
     'it governance': ['cobit', 'itil', 'compliance governance'],
+
+    # Core Engineering, IoT & Hardware (VTU ECE / EEE / Mech / Civil)
+    'embedded systems': ['embedded', 'firmware', 'rtos'],
+    'iot': ['internet of things', 'iot systems'],
+    'vlsi design': ['vlsi', 'asic', 'rtl design', 'cmos'],
+    'verilog & vhdl': ['verilog', 'vhdl', 'hdl'],
+    'fpga design': ['fpga', 'xilinx', 'vivado'],
+    'pcb design': ['pcb', 'kicad', 'altium', 'eagle'],
+    'arduino & esp32': ['arduino', 'esp32', 'esp8266', 'nodemcu'],
+    'raspberry pi': ['rpi'],
+    'microcontrollers': ['arm cortex', 'stm32', '8051', 'pic', 'avr'],
+    'autosar & can bus': ['autosar', 'can bus', 'automotive embedded'],
+    'plc & scada': ['plc', 'scada', 'industrial automation'],
+    'matlab & simulink': ['simulink', 'matlab simulink'],
+    'signal processing': ['dsp', 'digital signal processing'],
+    'power electronics': ['power systems', 'inverters', 'motor drives'],
+    'ev technology': ['electric vehicles', 'ev', 'bms', 'battery management'],
+    'autocad': ['auto cad'],
+    'solidworks': ['solid works'],
+    'catia': ['catia v5'],
+    'ansys': ['fea', 'cfd', 'finite element analysis'],
+    '3d printing': ['additive manufacturing', 'fdm'],
+    'robotics & ros': ['robotics', 'ros', 'ros2'],
+    'staad.pro': ['staad', 'staad pro', 'structural analysis'],
+    'revit & bim': ['revit', 'bim', 'building information modeling'],
+    'cnc & manufacturing': ['cnc', 'cam', 'manufacturing'],
+    'cad/design tools': ['cad', 'autocad', 'solidworks', 'catia', 'fusion 360'],
+    'equipment maintenance': ['preventive maintenance', 'machinery maintenance'],
+    'safety compliance': ['osha', 'iso 45001', 'ehs'],
 
     # Design, Product & Business Tools
     'ui/ux design': ['ui/ux', 'ui ux', 'ux design', 'ui design'],
@@ -175,25 +239,31 @@ SKILL_SYNONYMS = {
     'prototyping': ['interactive prototypes', 'clickable prototypes'],
     'graphic design': ['illustrator', 'photoshop', 'canva'],
     'video editing': ['premiere pro', 'after effects', 'davinci resolve'],
+    '3d modeling & blender': ['blender', '3d modeling'],
     'seo': ['search engine optimization'],
     'digital marketing analytics': ['google analytics', 'marketing analytics'],
     'campaign tracking': ['utm tracking', 'attribution', 'ad analytics'],
     'crm platforms': ['crm', 'salesforce', 'hubspot', 'zoho crm'],
     'agile/scrum tools': ['jira', 'trello', 'asana', 'linear'],
     'spreadsheets': ['excel', 'microsoft excel', 'google sheets'],
+    'microsoft excel': ['ms excel', 'advanced excel'],
     'presentations': ['powerpoint', 'google slides', 'keynote'],
+    'powerpoint & reporting': ['ms powerpoint', 'executive reporting'],
     'technical documentation': ['api docs', 'confluence', 'markdown docs'],
+    'product management': ['product strategy', 'prd', 'roadmapping'],
 
-    # Industry-Specific Skills
+    # Management, Finance & Healthcare
     'operating medical equipment': ['medical devices', 'clinical equipment'],
     'taking vital signs': ['patient vitals', 'clinical vitals'],
     'electronic health records': ['ehr', 'emr', 'hl7', 'fhir'],
+    'bioinformatics': ['genomics', 'biotech analytics'],
     'accounting software': ['tally', 'quickbooks', 'xero'],
     'financial modeling': ['valuation', 'dcf', 'financial analysis'],
     'supply chain & erp systems': ['erp', 'sap', 'supply chain', 'oracle erp'],
-    'cad/design tools': ['cad', 'autocad', 'solidworks', 'catia', 'fusion 360'],
-    'equipment maintenance': ['preventive maintenance', 'machinery maintenance'],
-    'safety compliance': ['osha', 'iso 45001', 'ehs'],
+    'hr & talent acquisition': ['hr', 'recruitment', 'talent acquisition'],
+    'operations management': ['operations', 'Six Sigma', 'lean manufacturing'],
+    'business analytics': ['business analysis', 'ba'],
+    'business strategy': ['strategy consulting', 'go-to-market'],
 
     # Programming Languages
     'c++': ['cpp', 'c plus plus'],
@@ -202,6 +272,8 @@ SKILL_SYNONYMS = {
     'typescript': ['ts'],
     'shell script': ['bash', 'shell', 'shell scripting'],
     'html/css': ['html css', 'html5/css3'],
+    'embedded c': ['embedded-c'],
+    'pl/sql': ['plsql'],
 
     # Soft Skills
     'communication': ['verbal communication', 'written communication'],
@@ -262,7 +334,175 @@ DISPLAY_OVERRIDES = {
     'it governance': 'IT Governance',
     'vba': 'VBA',
     'sas': 'SAS',
+    'pl/sql': 'PL/SQL',
+    'iot': 'IoT',
+    'vlsi design': 'VLSI Design',
+    'verilog & vhdl': 'Verilog & VHDL',
+    'verilog': 'Verilog',
+    'vhdl': 'VHDL',
+    'fpga design': 'FPGA Design',
+    'pcb design': 'PCB Design',
+    'arduino & esp32': 'Arduino & ESP32',
+    'autosar & can bus': 'AUTOSAR & CAN Bus',
+    'plc & scada': 'PLC & SCADA',
+    'matlab & simulink': 'MATLAB & Simulink',
+    'ev technology': 'EV Technology',
+    'autocad': 'AutoCAD',
+    'solidworks': 'SolidWorks',
+    'catia': 'CATIA',
+    'ansys': 'ANSYS',
+    'robotics & ros': 'Robotics & ROS',
+    'staad.pro': 'STAAD.Pro',
+    'revit & bim': 'Revit & BIM',
+    'cnc & manufacturing': 'CNC & Manufacturing',
+    'rag & vector dbs': 'RAG & Vector DBs',
+    'llm fine-tuning': 'LLM Fine-Tuning',
+    'opencv': 'OpenCV',
+    'edge ai': 'Edge AI',
+    'power bi': 'Power BI',
+    'aws lambda': 'AWS Lambda',
+    'hr & talent acquisition': 'HR & Talent Acquisition',
+    '3d modeling & blender': '3D Modeling & Blender',
 }
+
+VTU_INTERNYET_COMPANIES_URL = 'https://vtu.internyet.in/companies'
+
+DOMAIN_DEFAULT_SKILLS = [
+    (
+        ('ai', 'ml', 'machine learning', 'deep learning', 'genai', 'data science', 'nlp'),
+        ['Machine Learning', 'Deep Learning', 'Generative AI', 'Data Analysis', 'SQL'],
+        ['Python', 'SQL'],
+        ['Problem Solving', 'Research', 'Analytical Skills'],
+    ),
+    (
+        ('data', 'analytics', 'bi', 'power bi', 'tableau', 'etl'),
+        ['Data Analysis', 'Data Visualization', 'SQL', 'Power BI', 'Spreadsheets'],
+        ['Python', 'SQL'],
+        ['Analytical Skills', 'Communication', 'Attention to Detail'],
+    ),
+    (
+        ('web', 'full stack', 'fullstack', 'frontend', 'backend', 'software', 'saas', 'it'),
+        ['Web Development', 'React', 'Node.js', 'REST API', 'SQL', 'Git'],
+        ['JavaScript', 'Python', 'Java'],
+        ['Communication', 'Teamwork', 'Problem Solving'],
+    ),
+    (
+        ('mobile', 'android', 'ios', 'flutter', 'react native'),
+        ['Mobile Development', 'Android Development', 'Flutter', 'REST API', 'Git'],
+        ['Kotlin', 'Dart', 'Java'],
+        ['Teamwork', 'Problem Solving', 'Time Management'],
+    ),
+    (
+        ('cloud', 'devops', 'sre', 'infrastructure', 'aws', 'azure', 'kubernetes'),
+        ['Cloud Computing', 'AWS', 'Docker', 'Kubernetes', 'CI/CD', 'Linux Administration'],
+        ['Python', 'Shell Script'],
+        ['Problem Solving', 'Documentation', 'Agile Mindset'],
+    ),
+    (
+        ('cyber', 'security', 'infosec', 'soc', 'vapt', 'network'),
+        ['Cybersecurity', 'Network & System Defense', 'Ethical Hacking', 'Networking', 'Operating Systems'],
+        ['Python', 'Shell Script'],
+        ['Attention to Detail', 'Analytical Skills', 'Documentation'],
+    ),
+    (
+        ('embedded', 'vlsi', 'iot', 'ece', 'eee', 'semiconductor', 'pcb', 'firmware', 'fpga'),
+        ['Embedded Systems', 'IoT', 'VLSI Design', 'PCB Design', 'Microcontrollers', 'Arduino & ESP32'],
+        ['Embedded C', 'C', 'C++', 'Verilog'],
+        ['Problem Solving', 'Technical Writing', 'Teamwork'],
+    ),
+    (
+        ('ev', 'automotive', 'electric vehicle', 'robotics', 'automation', 'plc', 'mechatronics'),
+        ['EV Technology', 'Robotics & ROS', 'PLC & SCADA', 'MATLAB & Simulink', 'Embedded Systems'],
+        ['C++', 'Python', 'MATLAB'],
+        ['Innovation', 'Safety & Compliance Mindset', 'Teamwork'],
+    ),
+    (
+        ('mech', 'cad', 'cae', 'manufacturing', 'cnc', 'solidworks', 'catia', 'ansys'),
+        ['AutoCAD', 'SolidWorks', 'CATIA', 'ANSYS', 'CAD/Design Tools', 'Safety Compliance'],
+        ['MATLAB', 'Python'],
+        ['Attention to Detail', 'Safety & Compliance Mindset', 'Teamwork'],
+    ),
+    (
+        ('civil', 'construction', 'bim', 'structural', 'revit', 'staad'),
+        ['AutoCAD', 'STAAD.Pro', 'Revit & BIM', 'CAD/Design Tools', 'Safety Compliance'],
+        ['MATLAB', 'Python'],
+        ['Project Management', 'Safety & Compliance Mindset', 'Attention to Detail'],
+    ),
+    (
+        ('ui', 'ux', 'design', 'figma', 'media', 'creative', 'graphic'),
+        ['UI/UX Design', 'Wireframing', 'Prototyping', 'Figma', 'Graphic Design'],
+        ['HTML/CSS', 'JavaScript'],
+        ['Creativity', 'Communication', 'Design Thinking'],
+    ),
+    (
+        ('finance', 'fintech', 'mba', 'bba', 'business', 'marketing', 'hr', 'erp', 'operations'),
+        ['Financial Modeling', 'Business Analytics', 'Microsoft Excel', 'CRM Platforms', 'Supply Chain & ERP Systems'],
+        ['SQL', 'VBA'],
+        ['Communication', 'Leadership', 'Financial Acumen'],
+    ),
+    (
+        ('health', 'medical', 'biotech', 'clinical', 'pharma'),
+        ['Electronic Health Records', 'Operating Medical Equipment', 'Bioinformatics', 'Safety Compliance'],
+        ['Python', 'R'],
+        ['Patient Care & Empathy', 'Safety & Compliance Mindset', 'Attention to Detail'],
+    ),
+]
+
+
+def infer_skills_from_domain(domain_text):
+    """Return sensible default (technical, languages, soft) skills from a company domain string."""
+    lower = (domain_text or '').strip().lower()
+    if lower:
+        for keywords, tech, langs, soft in DOMAIN_DEFAULT_SKILLS:
+            if any(kw in lower for kw in keywords):
+                return list(tech), list(langs), list(soft)
+    return (
+        ['Web Development', 'SQL', 'Git', 'Testing'],
+        ['Python', 'Java', 'SQL'],
+        ['Communication', 'Teamwork', 'Problem Solving'],
+    )
+
+
+def get_domain_skills_set(domain_name):
+    """Return set of normalized skill tokens belonging to a top-level skill category domain."""
+    subcats = TECHNICAL_SKILL_CATEGORIES.get(domain_name)
+    if not subcats:
+        return set()
+    return {
+        normalize_skill(skill)
+        for skills in subcats.values()
+        for skill in skills
+    }
+
+
+def serialize_company_summary(company):
+    """Build consistent company payload used across recommendation engines."""
+    vtu_approved = bool(company.vtu_approved)
+    internyet_url = getattr(company, 'internyet_url', None)
+    apply_url = internyet_url or (VTU_INTERNYET_COMPANIES_URL if vtu_approved else company.website)
+    return {
+        'id': company.id,
+        'name': company.name,
+        'description': company.description,
+        'location': company.location,
+        'email': company.email,
+        'phone': company.phone,
+        'website': company.website,
+        'internyet_url': internyet_url,
+        'apply_url': apply_url,
+        'min_cgpa': float(company.min_cgpa or 0),
+        'min_sgpa': float(company.min_sgpa or 0),
+        'technical_skills': company.get_technical_skills(),
+        'non_technical_skills': company.get_non_technical_skills(),
+        'programming_languages': company.get_programming_languages(),
+        'duration': company.internship_duration,
+        'stipend_range': company.stipend_range,
+        'stipend_min': parse_stipend_min(company.stipend_range),
+        'is_active': bool(company.is_active),
+        'vtu_approved': vtu_approved,
+        'view_count': company.view_count or 0,
+        'application_count': company.application_count or 0,
+    }
 
 _SYNONYM_LOOKUP = {}
 for _canonical, _aliases in SKILL_SYNONYMS.items():
@@ -314,13 +554,15 @@ def parse_stipend_min(stipend_range):
 
 
 def filter_companies(companies, filters):
-    """Filter Company objects according to optional search/location/stipend/duration filters."""
+    """Filter Company objects according to optional search/location/stipend/duration/domain filters."""
     if not filters:
         return list(companies)
 
     location = (filters.get('location') or '').strip().lower()
     duration = (filters.get('duration') or '').strip().lower()
     search = (filters.get('search') or '').strip().lower()
+    domain = (filters.get('domain') or '').strip()
+    domain_skills = get_domain_skills_set(domain) if domain and domain.lower() != 'all' else set()
     min_stipend = filters.get('min_stipend')
     try:
         min_stipend = int(min_stipend) if min_stipend not in (None, '') else 0
@@ -335,6 +577,10 @@ def filter_companies(companies, filters):
             continue
         if min_stipend > 0 and parse_stipend_min(company.stipend_range) < min_stipend:
             continue
+        if domain_skills:
+            comp_norm = {normalize_skill(s) for s in company.get_technical_skills()}
+            if not (comp_norm & domain_skills):
+                continue
         if search:
             haystack = ' '.join([
                 company.name or '',
@@ -374,27 +620,7 @@ class SkillZenAI:
             )
 
             recommendations.append({
-                'company': {
-                    'id': company.id,
-                    'name': company.name,
-                    'description': company.description,
-                    'location': company.location,
-                    'email': company.email,
-                    'phone': company.phone,
-                    'website': company.website,
-                    'min_cgpa': float(company.min_cgpa),
-                    'min_sgpa': float(company.min_sgpa),
-                    'technical_skills': company.get_technical_skills(),
-                    'non_technical_skills': company.get_non_technical_skills(),
-                    'programming_languages': company.get_programming_languages(),
-                    'duration': company.internship_duration,
-                    'stipend_range': company.stipend_range,
-                    'stipend_min': parse_stipend_min(company.stipend_range),
-                    'is_active': bool(company.is_active),
-                    'vtu_approved': bool(company.vtu_approved),
-                    'view_count': company.view_count or 0,
-                    'application_count': company.application_count or 0,
-                },
+                'company': serialize_company_summary(company),
                 'eligible': bool(eligibility['eligible']),
                 'eligibility': eligibility,
                 'scores': scores,

@@ -83,6 +83,9 @@
       <button type="button" class="btn btn-glass btn-sm" id="sync-trends-btn">
         <i class="fas fa-sync"></i> Sync Skill Trends
       </button>
+      <a href="/admin/companies/csv-template" class="btn btn-glass btn-sm" id="download-csv-template-btn" download="vtu_companies_template.csv">
+        <i class="fas fa-download"></i> CSV Template
+      </a>
       <button type="button" class="btn btn-glass btn-sm" id="import-csv-btn">
         <i class="fas fa-file-csv"></i> Import CSV
       </button>
@@ -124,11 +127,14 @@
 
   <!-- Companies Panel -->
   <div id="admin-companies-panel">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
       <h2 style="margin: 0;">Company Directory</h2>
-      <button type="button" class="btn btn-primary btn-sm" id="add-company-btn">
-        <i class="fas fa-plus"></i> Add Company
-      </button>
+      <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center;">
+        <input type="text" id="admin-company-search" class="form-input" placeholder="Search 1,000+ companies..." style="width: 240px; padding: 0.45rem 0.75rem;">
+        <button type="button" class="btn btn-primary btn-sm" id="add-company-btn">
+          <i class="fas fa-plus"></i> Add Company
+        </button>
+      </div>
     </div>
     <div class="glass-card glass-card-sm" style="overflow-x: auto;">
       <table class="company-table">
@@ -144,6 +150,7 @@
         </thead>
         <tbody id="companies-tbody"></tbody>
       </table>
+      <div id="admin-companies-pagination" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 0.85rem 0.5rem 0.25rem;"></div>
     </div>
   </div>
 
@@ -200,6 +207,10 @@
         <div class="form-group">
           <label class="form-label">Website</label>
           <input type="url" id="company-website" class="form-input" placeholder="https://company.com">
+        </div>
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label">VTU Internyet URL (Direct Portal Link)</label>
+          <input type="url" id="company-internyet-url" class="form-input" placeholder="https://vtu.internyet.in/companies">
         </div>
         <div class="form-group">
           <label class="form-label">Email</label>
@@ -262,6 +273,10 @@ class AdminPanel {
     this.currentCompanyId = null;
     this.companies = [];
     this.applications = [];
+    this.companyPage = 1;
+    this.companyPerPage = 25;
+    this.companySearch = '';
+    this.companyPagination = null;
     this.init();
   }
 
@@ -303,6 +318,16 @@ class AdminPanel {
 
     document.getElementById('import-csv-btn')?.addEventListener('click', () => this.triggerCsvImport());
 
+    let searchTimer = null;
+    document.getElementById('admin-company-search')?.addEventListener('input', (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        this.companySearch = e.target.value.trim();
+        this.companyPage = 1;
+        this.loadCompanies();
+      }, 220);
+    });
+
     document.querySelectorAll('.admin-tab').forEach((tab) => {
       tab.addEventListener('click', (e) => {
         document.querySelectorAll('.admin-tab').forEach((t) => t.classList.remove('active'));
@@ -325,12 +350,19 @@ class AdminPanel {
 
   async loadCompanies() {
     try {
-      const res = await window.api.getCompanies();
+      const res = await window.api.getCompanies({
+        page: this.companyPage,
+        per_page: this.companyPerPage,
+        search: this.companySearch,
+      });
       this.companies = res.companies || [];
-      document.getElementById('total-companies').textContent = this.companies.length;
-      document.getElementById('active-companies').textContent = this.companies.filter((c) => c.is_active).length;
-      document.getElementById('vtu-approved').textContent = this.companies.filter((c) => c.vtu_approved).length;
+      this.companyPagination = res.pagination || null;
+      const summary = res.summary || {};
+      document.getElementById('total-companies').textContent = summary.total ?? this.companies.length;
+      document.getElementById('active-companies').textContent = summary.active ?? this.companies.filter((c) => c.is_active).length;
+      document.getElementById('vtu-approved').textContent = summary.vtu_approved ?? this.companies.filter((c) => c.vtu_approved).length;
       this.renderCompaniesTable();
+      this.renderCompanyPagination();
     } catch (_) {
       window.SkillZenUI.toast('Failed to load companies', 'error');
     }
@@ -338,7 +370,7 @@ class AdminPanel {
 
   renderCompaniesTable() {
     const tbody = document.getElementById('companies-tbody');
-    const { escapeHtml } = window.SkillZenUI;
+    const { escapeHtml, safeUrl } = window.SkillZenUI;
     if (!this.companies.length) {
       tbody.innerHTML = '<tr><td colspan="6" class="text-center">No companies found</td></tr>';
       return;
@@ -353,7 +385,7 @@ class AdminPanel {
         <td>${escapeHtml(c.stipend_range || 'Negotiable')}</td>
         <td>
           <span class="skill-badge ${c.is_active ? 'matched' : 'missing'}">${c.is_active ? 'Active' : 'Inactive'}</span>
-          ${c.vtu_approved ? '<span class="skill-badge matched">VTU</span>' : ''}
+          ${c.vtu_approved ? `<a href="${safeUrl(c.apply_url || c.internyet_url || 'https://vtu.internyet.in/companies')}" target="_blank" rel="noopener noreferrer" class="skill-badge matched" title="Open VTU Internyet listing">VTU <i class="fas fa-external-link-alt" style="font-size:0.65rem;"></i></a>` : ''}
         </td>
         <td>
           <button type="button" class="btn btn-glass btn-sm" onclick="adminPanel.editCompany(${c.id})">Edit</button>
@@ -363,6 +395,37 @@ class AdminPanel {
     `
       )
       .join('');
+  }
+
+  renderCompanyPagination() {
+    const bar = document.getElementById('admin-companies-pagination');
+    if (!bar) return;
+    const p = this.companyPagination;
+    if (!p || p.total_pages <= 1) {
+      bar.innerHTML = p ? `<span style="color: var(--text-secondary); font-size: 0.85rem;">Showing ${p.total_items} compan${p.total_items === 1 ? 'y' : 'ies'}</span>` : '';
+      return;
+    }
+    bar.innerHTML = `
+      <span style="color: var(--text-secondary); font-size: 0.85rem;">
+        Page ${p.page} of ${p.total_pages} (${p.total_items} total)
+      </span>
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="button" class="btn btn-glass btn-sm" id="admin-comp-prev" ${!p.has_prev ? 'disabled' : ''}>Prev</button>
+        <button type="button" class="btn btn-glass btn-sm" id="admin-comp-next" ${!p.has_next ? 'disabled' : ''}>Next</button>
+      </div>
+    `;
+    document.getElementById('admin-comp-prev')?.addEventListener('click', () => {
+      if (this.companyPage > 1) {
+        this.companyPage -= 1;
+        this.loadCompanies();
+      }
+    });
+    document.getElementById('admin-comp-next')?.addEventListener('click', () => {
+      if (p.has_next) {
+        this.companyPage += 1;
+        this.loadCompanies();
+      }
+    });
   }
 
   async loadApplications(status = 'all') {
@@ -429,6 +492,7 @@ class AdminPanel {
     document.getElementById('company-email').value = company?.email || '';
     document.getElementById('company-phone').value = company?.phone || '';
     document.getElementById('company-website').value = company?.website || '';
+    document.getElementById('company-internyet-url').value = company?.internyet_url || '';
     document.getElementById('company-min-cgpa').value = company?.min_cgpa ?? 6.0;
     document.getElementById('company-min-sgpa').value = company?.min_sgpa ?? 6.0;
     document.getElementById('company-duration').value = company?.duration || '';
@@ -461,6 +525,7 @@ class AdminPanel {
       email: document.getElementById('company-email').value.trim(),
       phone: document.getElementById('company-phone').value.trim(),
       website: document.getElementById('company-website').value.trim(),
+      internyet_url: document.getElementById('company-internyet-url').value.trim(),
       min_cgpa: parseFloat(document.getElementById('company-min-cgpa').value),
       min_sgpa: parseFloat(document.getElementById('company-min-sgpa').value),
       duration: document.getElementById('company-duration').value.trim(),

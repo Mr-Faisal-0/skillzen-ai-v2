@@ -114,6 +114,49 @@ def train_ai():
     print(f"Trained AI ontology + {len(companies)} companies (vocabulary size: {vocab_size})")
 
 
+def sync_docs_seed(output_path=None):
+    """Export updated VTU skills and active DB companies into docs/js/data.js for GitHub Pages."""
+    import json
+    import re
+    from pathlib import Path
+    from app.ai_engine import (
+        NON_TECHNICAL_SKILLS_CATALOG,
+        PROGRAMMING_LANGUAGES_CATALOG,
+        SKILL_SYNONYMS,
+        TECHNICAL_SKILL_CATEGORIES,
+    )
+
+    target = Path(output_path) if output_path else Path(__file__).resolve().parent / 'docs' / 'js' / 'data.js'
+    existing_raw = target.read_text(encoding='utf-8')
+    match = re.search(r'window\.SKILLZEN_SEED\s*=\s*(\{.*\})\s*;?\s*$', existing_raw, re.S)
+    seed_obj = json.loads(match.group(1)) if match else {}
+
+    seed_obj['technicalCategories'] = TECHNICAL_SKILL_CATEGORIES
+    seed_obj['programmingLanguages'] = PROGRAMMING_LANGUAGES_CATALOG
+    seed_obj['nonTechnicalSkills'] = NON_TECHNICAL_SKILLS_CATALOG
+    seed_obj['skillSynonyms'] = SKILL_SYNONYMS
+
+    active_companies = Company.query.filter_by(is_active=True).order_by(Company.id.asc()).all()
+    if active_companies:
+        seed_obj['companies'] = [c.to_dict() for c in active_companies]
+
+    target.write_text(
+        f'window.SKILLZEN_SEED = {json.dumps(seed_obj, indent=2, ensure_ascii=False)};\n',
+        encoding='utf-8',
+    )
+    return len(seed_obj.get('companies', []))
+
+
+@app.cli.command()
+def sync_docs():
+    """
+    Sync VTU skills & DB companies into docs/js/data.js for GitHub Pages
+    Usage: flask sync-docs
+    """
+    count = sync_docs_seed()
+    print(f"✅ Synced VTU skills + {count} companies into docs/js/data.js!")
+
+
 @app.cli.command()
 def test():
     """

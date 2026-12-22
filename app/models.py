@@ -56,10 +56,11 @@ class Company(db.Model):
     description = db.Column(db.Text, nullable=True)
     location = db.Column(db.String(200), nullable=True)
 
-    # Contact
+    # Contact & Portal Links
     email = db.Column(db.String(120), nullable=True)
     phone = db.Column(db.String(20), nullable=True)
     website = db.Column(db.String(200), nullable=True)
+    internyet_url = db.Column(db.String(300), nullable=True)
 
     # Requirements
     min_cgpa = db.Column(db.Float, default=6.0)
@@ -102,6 +103,11 @@ class Company(db.Model):
     def set_programming_languages(self, languages_list):
         self.programming_languages = json.dumps(list(languages_list or []))
 
+    def get_apply_url(self):
+        return self.internyet_url or (
+            'https://vtu.internyet.in/companies' if self.vtu_approved else self.website
+        )
+
     def to_dict(self):
         return {
             'id': self.id,
@@ -111,6 +117,8 @@ class Company(db.Model):
             'email': self.email,
             'phone': self.phone,
             'website': self.website,
+            'internyet_url': self.internyet_url,
+            'apply_url': self.get_apply_url(),
             'min_cgpa': float(self.min_cgpa or 0),
             'min_sgpa': float(self.min_sgpa or 0),
             'technical_skills': self.get_technical_skills(),

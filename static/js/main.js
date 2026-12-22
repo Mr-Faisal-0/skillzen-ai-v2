@@ -24,8 +24,12 @@ class SkillZenApp {
       search: '',
       location: '',
       min_stipend: '',
+      domain: 'All',
       sort_by: 'match',
     };
+    this.page = 1;
+    this.perPage = 18;
+    this.pagination = null;
     this.languageFilter = '';
     this.skillFilter = '';
     this.activeSkillDomain = 'All';
@@ -420,19 +424,23 @@ class SkillZenApp {
     }
   }
 
-  async submitForm() {
+  async submitForm(resetPage = true) {
     if (!this.validateStep(3)) return;
+    if (resetPage) this.page = 1;
     this.showLoading(true);
     try {
       const response = await window.api.getRecommendations({
         ...this.studentData,
         filters: this.filters,
+        page: this.page,
+        per_page: this.perPage,
       });
       this.recommendations = response.recommendations || [];
+      this.pagination = response.pagination || null;
       this.appliedCompanyIds = new Set(response.applied_company_ids || []);
       this.renderResults(response);
       this.showStep(4);
-      window.SkillZenUI.toast(`Matched ${this.recommendations.length} companies with ${response.ai_engine}!`, 'success');
+      window.SkillZenUI.toast(`Matched ${response.matched_companies ?? this.recommendations.length} companies with ${response.ai_engine}!`, 'success');
     } catch (error) {
       window.SkillZenUI.toast(error.message || 'Failed to get recommendations.', 'error');
     } finally {
@@ -441,7 +449,7 @@ class SkillZenApp {
   }
 
   async applyResultFilters() {
-    await this.submitForm();
+    await this.submitForm(true);
   }
 
   renderResults(response) {
@@ -449,7 +457,8 @@ class SkillZenApp {
     if (!container) return;
     const { escapeHtml } = window.SkillZenUI;
 
-    const topScore = this.recommendations[0]?.scores?.total_score || 0;
+    const topScore = Number(response.top_score ?? this.recommendations[0]?.scores?.total_score ?? 0);
+    const domainNames = ['All', ...Object.keys(this.allSkills?.technical_categories || {})];
     const statsHtml = `
       <div class="glass-card mb-3 text-center">
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1.5rem;">
@@ -472,10 +481,16 @@ class SkillZenApp {
         </div>
       </div>
 
-      <div class="glass-card glass-card-sm mb-3" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.85rem; align-items: end;">
+      <div class="glass-card glass-card-sm mb-3" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; align-items: end;">
         <div>
           <label class="form-label" style="font-size: 0.8rem;">Search Company / Skill</label>
-          <input type="text" id="filter-search" class="form-input" placeholder="e.g. Amazon, AWS" value="${escapeHtml(this.filters.search)}">
+          <input type="text" id="filter-search" class="form-input" placeholder="e.g. Amazon, VLSI" value="${escapeHtml(this.filters.search)}">
+        </div>
+        <div>
+          <label class="form-label" style="font-size: 0.8rem;">VTU Domain</label>
+          <select id="filter-domain" class="form-input">
+            ${domainNames.map((d) => `<option value="${escapeHtml(d)}" ${this.filters.domain === d ? 'selected' : ''}>${escapeHtml(d === 'All' ? 'All VTU Domains' : d)}</option>`).join('')}
+          </select>
         </div>
         <div>
           <label class="form-label" style="font-size: 0.8rem;">Location</label>
@@ -509,15 +524,40 @@ class SkillZenApp {
       ? this.recommendations.map((rec, index) => this.createCompanyCard(rec, index)).join('')
       : '<div class="glass-card text-center"><p>No companies match your current filters. Try relaxing the stipend or eligibility filter.</p></div>';
 
-    container.innerHTML = statsHtml + companiesHtml;
+    const p = this.pagination;
+    const paginationHtml = p && p.total_pages > 1
+      ? `<div class="glass-card glass-card-sm mt-3" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+          <span style="color: var(--text-secondary); font-size: 0.9rem;">Showing page <strong>${p.page}</strong> of <strong>${p.total_pages}</strong> (${p.total_items} matched companies)</span>
+          <div style="display: flex; gap: 0.65rem;">
+            <button type="button" class="btn btn-glass btn-sm" id="rec-prev-page" ${!p.has_prev ? 'disabled' : ''}>&larr; Previous</button>
+            <button type="button" class="btn btn-glass btn-sm" id="rec-next-page" ${!p.has_next ? 'disabled' : ''}>Next &rarr;</button>
+          </div>
+        </div>`
+      : '';
+
+    container.innerHTML = statsHtml + companiesHtml + paginationHtml;
 
     document.getElementById('apply-filters-btn')?.addEventListener('click', () => {
       this.filters.search = document.getElementById('filter-search')?.value.trim() || '';
+      this.filters.domain = document.getElementById('filter-domain')?.value || 'All';
       this.filters.location = document.getElementById('filter-location')?.value.trim() || '';
       this.filters.min_stipend = document.getElementById('filter-stipend')?.value.trim() || '';
       this.filters.sort_by = document.getElementById('filter-sort')?.value || 'match';
       this.filters.eligible_only = !!document.getElementById('filter-eligible-only')?.checked;
       this.applyResultFilters();
+    });
+
+    document.getElementById('rec-prev-page')?.addEventListener('click', () => {
+      if (this.page > 1) {
+        this.page -= 1;
+        this.submitForm(false);
+      }
+    });
+    document.getElementById('rec-next-page')?.addEventListener('click', () => {
+      if (p && p.has_next) {
+        this.page += 1;
+        this.submitForm(false);
+      }
     });
   }
 
@@ -533,6 +573,11 @@ class SkillZenApp {
 
     const isApplied = this.appliedCompanyIds.has(company.id);
     const websiteHref = safeUrl(company.website);
+    const vtuHref = safeUrl(
+      company.apply_url ||
+        company.internyet_url ||
+        (company.vtu_approved ? 'https://vtu.internyet.in/companies' : company.website)
+    );
 
     return `
       <div class="company-card liquid-glass stagger-item" data-index="${index}">
@@ -584,9 +629,12 @@ class SkillZenApp {
             <i class="fas ${isApplied ? 'fa-check-circle' : 'fa-paper-plane'}"></i>
             ${isApplied ? 'Tracked in Applications' : 'Apply & Track'}
           </button>
-          <a href="${websiteHref}" target="_blank" rel="noopener noreferrer" class="btn btn-glass">
+          ${company.vtu_approved ? `<a href="${vtuHref}" target="_blank" rel="noopener noreferrer" class="btn btn-glass">
+            <i class="fas fa-graduation-cap"></i> Apply on VTU Internyet
+          </a>` : ''}
+          ${websiteHref !== '#' ? `<a href="${websiteHref}" target="_blank" rel="noopener noreferrer" class="btn btn-glass">
             <i class="fas fa-external-link-alt"></i> Company Site
-          </a>
+          </a>` : ''}
           <button type="button" class="btn btn-glass" onclick="app.toggleDetails(${index})">
             <i class="fas fa-chart-pie"></i> Breakdown & What-If
           </button>

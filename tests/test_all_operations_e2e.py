@@ -7,9 +7,11 @@ import unittest
 from app import create_app, db
 from app.ai_engine import (
     SkillZenAI,
+    TECHNICAL_SKILL_CATEGORIES,
     filter_companies,
     format_skill_display,
     get_domain_tags,
+    infer_skills_from_domain,
     normalize_skill,
     parse_stipend_min,
 )
@@ -438,10 +440,15 @@ class AllOperationsE2ETestCase(unittest.TestCase):
         self.assertEqual(upd_resp.status_code, 200)
         self.assertEqual(upd_resp.get_json()['company']['stipend_range'], '35,000/month')
 
-        # POST /admin/companies/import-csv
+        # POST /admin/companies/import-csv + GET /admin/companies/csv-template + upsert + domain inference
+        tpl_resp = self.client.get('/admin/companies/csv-template')
+        self.assertEqual(tpl_resp.status_code, 200)
+        self.assertIn('Internyet URL', tpl_resp.get_data(as_text=True))
+
         csv_content = (
-            'Name,Location,Min CGPA,Min SGPA,Duration,Stipend,Technical Skills,Programming Languages,Non-Technical Skills\n'
-            'CSV Imported Labs,Mysuru,6.5,6.5,4 months,"20,000/month","Python, SQL","Python","Teamwork"\n'
+            'Name,Domain,Location,Min CGPA,Min SGPA,Duration,Stipend,Technical Skills,Programming Languages,Non-Technical Skills,Internyet URL\n'
+            'CSV Imported Labs,Software,Mysuru,6.5,6.5,4 months,"20,000/month","Python, SQL","Python","Teamwork",https://vtu.internyet.in/companies/csv-labs\n'
+            'VTU VLSI Core Tech,Embedded & VLSI,Bengaluru,6.5,6.5,6 months,"22,000/month",,,,https://vtu.internyet.in/companies/vtu-vlsi\n'
         )
         csv_resp = self.client.post(
             '/admin/companies/import-csv',
@@ -449,7 +456,25 @@ class AllOperationsE2ETestCase(unittest.TestCase):
             content_type='multipart/form-data',
         )
         self.assertEqual(csv_resp.status_code, 201)
-        self.assertEqual(csv_resp.get_json()['imported'], 1)
+        csv_json = csv_resp.get_json()
+        self.assertEqual(csv_json['imported'], 2)
+        self.assertGreater(csv_json['vocab_size'], 1500)
+
+        # Re-importing same company updates cleanly (upsert) instead of duplicating
+        csv_upsert = self.client.post(
+            '/admin/companies/import-csv',
+            data={'file': (io.BytesIO(csv_content.encode('utf-8')), 'companies.csv')},
+            content_type='multipart/form-data',
+        )
+        self.assertEqual(csv_upsert.status_code, 201)
+        self.assertEqual(csv_upsert.get_json()['imported'], 0)
+        self.assertEqual(csv_upsert.get_json()['updated'], 2)
+
+        # Paginated /admin/companies and search
+        paged_admin = self.client.get('/admin/companies?page=1&per_page=5&search=VLSI').get_json()
+        self.assertEqual(paged_admin['pagination']['total_items'], 1)
+        self.assertEqual(paged_admin['companies'][0]['internyet_url'], 'https://vtu.internyet.in/companies/vtu-vlsi')
+        self.assertEqual(paged_admin['companies'][0]['apply_url'], 'https://vtu.internyet.in/companies/vtu-vlsi')
 
         # POST /api/skill-trends/update (admin)
         self.assertEqual(self.client.post('/api/skill-trends/update').status_code, 200)
@@ -458,7 +483,26 @@ class AllOperationsE2ETestCase(unittest.TestCase):
         del_resp = self.client.delete(f'/admin/companies/{comp_id}')
         self.assertEqual(del_resp.status_code, 200)
         after_count = len(self.client.get('/admin/companies').get_json()['companies'])
-        self.assertEqual(after_count, initial_count + 1)  # +1 from CSV import
+        self.assertEqual(after_count, initial_count + 2)  # +2 from CSV import
+
+        # Paginated + domain-filtered /student/recommend
+        rec_paged = self.client.post('/student/recommend', json={
+            'cgpa': 8.0,
+            'technical_skills': ['VLSI Design', 'Embedded Systems'],
+            'programming_languages': ['Verilog', 'Embedded C'],
+            'filters': {'domain': 'Core Engineering, IoT & Hardware'},
+            'page': 1,
+            'per_page': 2,
+        }).get_json()
+        self.assertEqual(len(rec_paged['recommendations']), 2)
+        self.assertGreaterEqual(rec_paged['pagination']['total_items'], 2)
+        self.assertTrue(rec_paged['recommendations'][0]['company']['apply_url'].startswith('https://vtu.internyet.in'))
+
+        # VTU domain skills & infer_skills_from_domain sanity check
+        self.assertEqual(len(TECHNICAL_SKILL_CATEGORIES), 5)
+        inf_tech, inf_langs, _ = infer_skills_from_domain('Embedded & VLSI')
+        self.assertIn('VLSI Design', inf_tech)
+        self.assertIn('Verilog', inf_langs)
 
         # Public view tracking /api/companies/<id>/view
         with self.app.app_context():

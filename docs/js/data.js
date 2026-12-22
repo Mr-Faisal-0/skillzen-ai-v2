@@ -29,16 +29,25 @@ window.SKILLZEN_SEED = {
         "Git",
         "GitHub",
         "GitLab",
-        "Testing"
+        "Testing",
+        "Software Testing",
+        "Selenium",
+        "Playwright"
       ],
       "AI & Automation": [
         "Machine Learning",
         "Deep Learning",
         "Generative AI",
+        "Agentic AI",
         "Prompt Engineering",
+        "RAG & Vector DBs",
+        "LangChain",
+        "LLM Fine-Tuning",
         "Workflow Automation",
         "NLP",
         "Computer Vision",
+        "OpenCV",
+        "Edge AI",
         "TensorFlow",
         "PyTorch",
         "Scikit-learn"
@@ -56,6 +65,10 @@ window.SKILLZEN_SEED = {
         "DynamoDB",
         "Pandas",
         "NumPy",
+        "Apache Spark",
+        "Airflow",
+        "Power BI",
+        "Tableau",
         "Data Analysis",
         "Data Engineering",
         "Business Intelligence",
@@ -65,9 +78,11 @@ window.SKILLZEN_SEED = {
     "Cloud, Security & IT": {
       "Cloud & DevOps": [
         "Cloud Computing",
+        "Cloud Architecture",
         "Multi-Cloud",
         "FinOps",
         "AWS",
+        "AWS Lambda",
         "Azure",
         "Google Cloud",
         "CI/CD",
@@ -76,20 +91,57 @@ window.SKILLZEN_SEED = {
         "Kubernetes",
         "Jenkins",
         "Infrastructure as Code",
-        "Terraform"
+        "Terraform",
+        "Linux Administration"
       ],
       "Cybersecurity": [
         "Cybersecurity",
         "Threat Detection",
         "Zero-Trust Security",
         "Encryption",
-        "Network & System Defense"
+        "Network & System Defense",
+        "Ethical Hacking",
+        "Penetration Testing",
+        "Cyber Risk Assessment"
       ],
       "IT & Systems": [
         "Networking",
         "Operating Systems",
         "Hardware Troubleshooting",
         "IT Governance"
+      ]
+    },
+    "Core Engineering, IoT & Hardware": {
+      "Embedded, VLSI & IoT": [
+        "Embedded Systems",
+        "IoT",
+        "VLSI Design",
+        "Verilog & VHDL",
+        "FPGA Design",
+        "PCB Design",
+        "Arduino & ESP32",
+        "Raspberry Pi",
+        "Microcontrollers",
+        "AUTOSAR & CAN Bus",
+        "PLC & SCADA",
+        "MATLAB & Simulink",
+        "Signal Processing",
+        "Power Electronics",
+        "EV Technology"
+      ],
+      "Mechanical, Robotics & Civil": [
+        "AutoCAD",
+        "SolidWorks",
+        "CATIA",
+        "ANSYS",
+        "CAD/Design Tools",
+        "3D Printing",
+        "Robotics & ROS",
+        "STAAD.Pro",
+        "Revit & BIM",
+        "CNC & Manufacturing",
+        "Equipment Maintenance",
+        "Safety Compliance"
       ]
     },
     "Design, Product & Business Tools": {
@@ -100,7 +152,8 @@ window.SKILLZEN_SEED = {
         "Figma",
         "Adobe XD",
         "Graphic Design",
-        "Video Editing"
+        "Video Editing",
+        "3D Modeling & Blender"
       ],
       "Marketing & Analytics": [
         "SEO",
@@ -112,34 +165,39 @@ window.SKILLZEN_SEED = {
         "Agile/Scrum Tools",
         "Agile",
         "Scrum",
+        "Product Management",
         "Spreadsheets",
+        "Microsoft Excel",
         "Presentations",
+        "PowerPoint & Reporting",
         "Technical Documentation"
       ]
     },
     "Industry-Specific Skills": {
-      "Healthcare": [
-        "Operating Medical Equipment",
-        "Taking Vital Signs",
-        "Electronic Health Records"
-      ],
-      "Finance & Operations": [
+      "Finance, MBA & Operations": [
         "Accounting Software",
         "Financial Modeling",
-        "Supply Chain & ERP Systems"
+        "Supply Chain & ERP Systems",
+        "HR & Talent Acquisition",
+        "Operations Management",
+        "Business Analytics",
+        "Business Strategy"
       ],
-      "Engineering & Trades": [
-        "CAD/Design Tools",
-        "Equipment Maintenance",
-        "Safety Compliance"
+      "Healthcare & BioTech": [
+        "Operating Medical Equipment",
+        "Taking Vital Signs",
+        "Electronic Health Records",
+        "Bioinformatics"
       ]
     }
   },
   "programmingLanguages": [
+    "Assembly",
     "C",
     "C#",
     "C++",
     "Dart",
+    "Embedded C",
     "Go",
     "HTML/CSS",
     "Java",
@@ -148,6 +206,7 @@ window.SKILLZEN_SEED = {
     "Kotlin",
     "MATLAB",
     "PHP",
+    "PL/SQL",
     "Perl",
     "Python",
     "R",
@@ -160,7 +219,9 @@ window.SKILLZEN_SEED = {
     "Solidity",
     "Swift",
     "TypeScript",
-    "VBA"
+    "VBA",
+    "VHDL",
+    "Verilog"
   ],
   "nonTechnicalSkills": [
     "Adaptability",
@@ -172,12 +233,15 @@ window.SKILLZEN_SEED = {
     "Conflict Resolution",
     "Creativity",
     "Critical Thinking",
+    "Cross-Cultural Teamwork",
     "Cross-Functional Collaboration",
     "Decision Making",
+    "Design Thinking",
     "Documentation",
     "Emotional Intelligence",
     "Financial Acumen",
     "Innovation",
+    "Interview Readiness",
     "Leadership",
     "Mentoring",
     "Negotiation",
@@ -190,6 +254,7 @@ window.SKILLZEN_SEED = {
     "Stakeholder Management",
     "Strategic Thinking",
     "Teamwork",
+    "Technical Writing",
     "Time Management"
   ],
   "skillSynonyms": {
@@ -306,6 +371,17 @@ window.SKILLZEN_SEED = {
       "unit testing",
       "automation testing"
     ],
+    "software testing": [
+      "manual testing",
+      "qa testing",
+      "test automation"
+    ],
+    "selenium": [
+      "selenium webdriver"
+    ],
+    "playwright": [
+      "playwright testing"
+    ],
     "machine learning": [
       "ml",
       "artificial intelligence",
@@ -322,6 +398,19 @@ window.SKILLZEN_SEED = {
       "llm",
       "llms",
       "large language models"
+    ],
+    "agentic ai": [
+      "ai agents",
+      "multi-agent",
+      "autonomous agents"
+    ],
+    "rag & vector dbs": [
+      "rag",
+      "retrieval augmented generation",
+      "vector db",
+      "pinecone",
+      "chromadb",
+      "faiss"
     ],
     "prompt engineering": [
       "prompting",
@@ -341,6 +430,13 @@ window.SKILLZEN_SEED = {
     "computer vision": [
       "cv",
       "image processing"
+    ],
+    "opencv": [
+      "open cv"
+    ],
+    "edge ai": [
+      "tinyml",
+      "edge computing ai"
     ],
     "scikit-learn": [
       "sklearn",
@@ -370,6 +466,13 @@ window.SKILLZEN_SEED = {
       "mssql",
       "microsoft sql server"
     ],
+    "apache spark": [
+      "spark",
+      "pyspark"
+    ],
+    "power bi": [
+      "powerbi"
+    ],
     "data analysis": [
       "data analytics",
       "analytics"
@@ -395,6 +498,10 @@ window.SKILLZEN_SEED = {
       "cloud",
       "multi cloud"
     ],
+    "cloud architecture": [
+      "cloud design",
+      "solutions architecture"
+    ],
     "multi-cloud": [
       "multi cloud",
       "hybrid cloud"
@@ -406,6 +513,10 @@ window.SKILLZEN_SEED = {
     "aws": [
       "amazon web services",
       "amazon cloud"
+    ],
+    "aws lambda": [
+      "serverless",
+      "lambda"
     ],
     "azure": [
       "microsoft azure",
@@ -435,6 +546,12 @@ window.SKILLZEN_SEED = {
       "cloudformation",
       "ansible"
     ],
+    "linux administration": [
+      "linux admin",
+      "ubuntu",
+      "centos",
+      "rhel"
+    ],
     "cybersecurity": [
       "cyber security",
       "security",
@@ -459,6 +576,19 @@ window.SKILLZEN_SEED = {
       "endpoint security",
       "firewall"
     ],
+    "ethical hacking": [
+      "ceh",
+      "red teaming"
+    ],
+    "penetration testing": [
+      "pentest",
+      "pentesting",
+      "vapt"
+    ],
+    "cyber risk assessment": [
+      "risk assessment",
+      "security audit"
+    ],
     "networking": [
       "tcp/ip",
       "dns",
@@ -477,6 +607,136 @@ window.SKILLZEN_SEED = {
       "cobit",
       "itil",
       "compliance governance"
+    ],
+    "embedded systems": [
+      "embedded",
+      "firmware",
+      "rtos"
+    ],
+    "iot": [
+      "internet of things",
+      "iot systems"
+    ],
+    "vlsi design": [
+      "vlsi",
+      "asic",
+      "rtl design",
+      "cmos"
+    ],
+    "verilog & vhdl": [
+      "verilog",
+      "vhdl",
+      "hdl"
+    ],
+    "fpga design": [
+      "fpga",
+      "xilinx",
+      "vivado"
+    ],
+    "pcb design": [
+      "pcb",
+      "kicad",
+      "altium",
+      "eagle"
+    ],
+    "arduino & esp32": [
+      "arduino",
+      "esp32",
+      "esp8266",
+      "nodemcu"
+    ],
+    "raspberry pi": [
+      "rpi"
+    ],
+    "microcontrollers": [
+      "arm cortex",
+      "stm32",
+      "8051",
+      "pic",
+      "avr"
+    ],
+    "autosar & can bus": [
+      "autosar",
+      "can bus",
+      "automotive embedded"
+    ],
+    "plc & scada": [
+      "plc",
+      "scada",
+      "industrial automation"
+    ],
+    "matlab & simulink": [
+      "simulink",
+      "matlab simulink"
+    ],
+    "signal processing": [
+      "dsp",
+      "digital signal processing"
+    ],
+    "power electronics": [
+      "power systems",
+      "inverters",
+      "motor drives"
+    ],
+    "ev technology": [
+      "electric vehicles",
+      "ev",
+      "bms",
+      "battery management"
+    ],
+    "autocad": [
+      "auto cad"
+    ],
+    "solidworks": [
+      "solid works"
+    ],
+    "catia": [
+      "catia v5"
+    ],
+    "ansys": [
+      "fea",
+      "cfd",
+      "finite element analysis"
+    ],
+    "3d printing": [
+      "additive manufacturing",
+      "fdm"
+    ],
+    "robotics & ros": [
+      "robotics",
+      "ros",
+      "ros2"
+    ],
+    "staad.pro": [
+      "staad",
+      "staad pro",
+      "structural analysis"
+    ],
+    "revit & bim": [
+      "revit",
+      "bim",
+      "building information modeling"
+    ],
+    "cnc & manufacturing": [
+      "cnc",
+      "cam",
+      "manufacturing"
+    ],
+    "cad/design tools": [
+      "cad",
+      "autocad",
+      "solidworks",
+      "catia",
+      "fusion 360"
+    ],
+    "equipment maintenance": [
+      "preventive maintenance",
+      "machinery maintenance"
+    ],
+    "safety compliance": [
+      "osha",
+      "iso 45001",
+      "ehs"
     ],
     "ui/ux design": [
       "ui/ux",
@@ -501,6 +761,10 @@ window.SKILLZEN_SEED = {
       "premiere pro",
       "after effects",
       "davinci resolve"
+    ],
+    "3d modeling & blender": [
+      "blender",
+      "3d modeling"
     ],
     "seo": [
       "search engine optimization"
@@ -531,15 +795,28 @@ window.SKILLZEN_SEED = {
       "microsoft excel",
       "google sheets"
     ],
+    "microsoft excel": [
+      "ms excel",
+      "advanced excel"
+    ],
     "presentations": [
       "powerpoint",
       "google slides",
       "keynote"
     ],
+    "powerpoint & reporting": [
+      "ms powerpoint",
+      "executive reporting"
+    ],
     "technical documentation": [
       "api docs",
       "confluence",
       "markdown docs"
+    ],
+    "product management": [
+      "product strategy",
+      "prd",
+      "roadmapping"
     ],
     "operating medical equipment": [
       "medical devices",
@@ -554,6 +831,10 @@ window.SKILLZEN_SEED = {
       "emr",
       "hl7",
       "fhir"
+    ],
+    "bioinformatics": [
+      "genomics",
+      "biotech analytics"
     ],
     "accounting software": [
       "tally",
@@ -571,21 +852,23 @@ window.SKILLZEN_SEED = {
       "supply chain",
       "oracle erp"
     ],
-    "cad/design tools": [
-      "cad",
-      "autocad",
-      "solidworks",
-      "catia",
-      "fusion 360"
+    "hr & talent acquisition": [
+      "hr",
+      "recruitment",
+      "talent acquisition"
     ],
-    "equipment maintenance": [
-      "preventive maintenance",
-      "machinery maintenance"
+    "operations management": [
+      "operations",
+      "Six Sigma",
+      "lean manufacturing"
     ],
-    "safety compliance": [
-      "osha",
-      "iso 45001",
-      "ehs"
+    "business analytics": [
+      "business analysis",
+      "ba"
+    ],
+    "business strategy": [
+      "strategy consulting",
+      "go-to-market"
     ],
     "c++": [
       "cpp",
@@ -610,6 +893,12 @@ window.SKILLZEN_SEED = {
     "html/css": [
       "html css",
       "html5/css3"
+    ],
+    "embedded c": [
+      "embedded-c"
+    ],
+    "pl/sql": [
+      "plsql"
     ],
     "communication": [
       "verbal communication",
@@ -637,6 +926,8 @@ window.SKILLZEN_SEED = {
       "email": "internships@infosys.com",
       "phone": "+91-80-28520261",
       "website": "https://www.infosys.com",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 7.0,
       "min_sgpa": 7.0,
       "technical_skills": [
@@ -670,6 +961,8 @@ window.SKILLZEN_SEED = {
       "email": "careers@tcs.com",
       "phone": "+91-22-67816000",
       "website": "https://www.tcs.com",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 6.0,
       "min_sgpa": 6.0,
       "technical_skills": [
@@ -701,6 +994,8 @@ window.SKILLZEN_SEED = {
       "email": "wipro@wipro.com",
       "phone": "+91-80-28440011",
       "website": "https://www.wipro.com",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 6.5,
       "min_sgpa": 6.5,
       "technical_skills": [
@@ -731,6 +1026,8 @@ window.SKILLZEN_SEED = {
       "email": "careers@accenture.com",
       "phone": "+91-80-67061000",
       "website": "https://www.accenture.com",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 7.5,
       "min_sgpa": 7.5,
       "technical_skills": [
@@ -762,6 +1059,8 @@ window.SKILLZEN_SEED = {
       "email": "amazon@amazon.com",
       "phone": "+91-80-67064000",
       "website": "https://www.amazon.jobs",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 8.0,
       "min_sgpa": 8.0,
       "technical_skills": [
@@ -790,11 +1089,13 @@ window.SKILLZEN_SEED = {
     {
       "id": 6,
       "name": "iGenuine Learning",
-      "description": "Association with StringStack, presents 6 months paid Industry Internship with Stipend For final-year students of ECE, EEE, Mechanical Engineering 2 Weeks of Intensive Industry Training \u2022 Industry Internship \u2022 Stipend \u2022 100% Deployment \u2022 PPO",
+      "description": "Association with StringStack, presents 6 months paid Industry Internship with Stipend For final-year students of ECE, EEE, Mechanical Engineering 2 Weeks of Intensive Industry Training • Industry Internship • Stipend • 100% Deployment • PPO",
       "location": "Bengaluru Urban Karnataka India",
       "email": "internship@igenuinelearning.com",
       "phone": "",
       "website": "https://www.igenuinelearning.com/",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 6.0,
       "min_sgpa": 6.0,
       "technical_skills": [
@@ -820,6 +1121,8 @@ window.SKILLZEN_SEED = {
       "email": "talent@sarvam.example.com",
       "phone": "+91-80-41002200",
       "website": "https://www.sarvam.ai",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 7.5,
       "min_sgpa": 7.5,
       "technical_skills": [
@@ -856,6 +1159,8 @@ window.SKILLZEN_SEED = {
       "email": "campus@fractal.example.com",
       "phone": "+91-80-41203300",
       "website": "https://fractal.ai",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 7.0,
       "min_sgpa": 7.0,
       "technical_skills": [
@@ -891,6 +1196,8 @@ window.SKILLZEN_SEED = {
       "email": "security-interns@paloalto.example.com",
       "phone": "+91-80-45009900",
       "website": "https://www.paloaltonetworks.com",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 7.5,
       "min_sgpa": 7.5,
       "technical_skills": [
@@ -928,6 +1235,8 @@ window.SKILLZEN_SEED = {
       "email": "design-tech@razorpay.example.com",
       "phone": "+91-80-61112200",
       "website": "https://razorpay.com",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 7.0,
       "min_sgpa": 7.0,
       "technical_skills": [
@@ -965,6 +1274,8 @@ window.SKILLZEN_SEED = {
       "email": "interns@zohocorp.example.com",
       "phone": "+91-44-67447070",
       "website": "https://www.zoho.com",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 6.5,
       "min_sgpa": 6.5,
       "technical_skills": [
@@ -1001,6 +1312,8 @@ window.SKILLZEN_SEED = {
       "email": "campus@deloitte.example.com",
       "phone": "+91-80-66276000",
       "website": "https://www2.deloitte.com",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 7.0,
       "min_sgpa": 7.0,
       "technical_skills": [
@@ -1037,6 +1350,8 @@ window.SKILLZEN_SEED = {
       "email": "medtech-interns@gehealthcare.example.com",
       "phone": "+91-80-41801000",
       "website": "https://www.gehealthcare.com",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 7.0,
       "min_sgpa": 7.0,
       "technical_skills": [
@@ -1072,6 +1387,8 @@ window.SKILLZEN_SEED = {
       "email": "interns@bosch.example.com",
       "phone": "+91-80-61991000",
       "website": "https://www.bosch-softwaretechnologies.com",
+      "internyet_url": null,
+      "apply_url": "https://vtu.internyet.in/companies",
       "min_cgpa": 7.0,
       "min_sgpa": 7.0,
       "technical_skills": [
@@ -2962,7 +3279,7 @@ window.SKILLZEN_SEED = {
       "resources": {
         "books": [
           {
-            "author": "Aur\u00e9lien G\u00e9ron",
+            "author": "Aurélien Géron",
             "name": "Hands-On Machine Learning"
           },
           {
@@ -3639,7 +3956,7 @@ window.SKILLZEN_SEED = {
         ],
         "courses": [
           {
-            "name": "The Odin Project \u2014 NodeJS",
+            "name": "The Odin Project — NodeJS",
             "platform": "Odin Project",
             "type": "free",
             "url": "https://www.theodinproject.com"

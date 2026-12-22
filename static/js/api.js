@@ -290,8 +290,14 @@ class SkillZenAPI {
     return this.request('/auth/check');
   }
 
-  getCompanies() {
-    return this.request('/admin/companies');
+  getCompanies(params = {}) {
+    const qs = new URLSearchParams();
+    if (params.page) qs.set('page', params.page);
+    if (params.per_page) qs.set('per_page', params.per_page);
+    if (params.search) qs.set('search', params.search);
+    if (params.vtu_only) qs.set('vtu_only', 'true');
+    const q = qs.toString();
+    return this.request(`/admin/companies${q ? `?${q}` : ''}`);
   }
 
   addCompany(companyData) {

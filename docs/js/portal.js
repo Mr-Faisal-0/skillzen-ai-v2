@@ -95,7 +95,20 @@
       .replace(/'/g, '&#39;');
   }
 
+  function safeUrl(url) {
+    if (!url) return '#';
+    try {
+      const parsed = new URL(String(url), window.location.origin);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return parsed.href;
+      }
+    } catch (_) {}
+    return '#';
+  }
+
   window.SkillZenUI = {
+    escapeHtml,
+    safeUrl,
     toast(message, type = 'info', duration = 3400) {
       const container = document.getElementById('toast-container');
       if (!container) return;
@@ -187,6 +200,12 @@
     wizStep: 1,
     activeDomain: 'All Domains',
     skillSearch: '',
+    resultsSearch: '',
+    matcherPage: 1,
+    matcherPerPage: 18,
+    adminPage: 1,
+    adminPerPage: 25,
+    adminSearch: '',
     lastRecs: [],
     lastInput: null,
     selectedLangs: new Set(['Python']),
@@ -224,10 +243,21 @@
     return readStorage(STORAGE_KEYS.applications, []);
   }
 
+  const SYNONYM_LOOKUP = {};
+  Object.entries(SEED.skillSynonyms || {}).forEach(([canonical, aliases]) => {
+    SYNONYM_LOOKUP[canonical.toLowerCase()] = canonical.toLowerCase();
+    if (Array.isArray(aliases)) {
+      aliases.forEach((a) => {
+        SYNONYM_LOOKUP[String(a).toLowerCase()] = canonical.toLowerCase();
+      });
+    } else if (typeof aliases === 'string') {
+      SYNONYM_LOOKUP[canonical.toLowerCase()] = aliases.toLowerCase();
+    }
+  });
+
   function normalizeSkill(raw) {
     const cleaned = String(raw || '').trim().toLowerCase();
-    const map = SEED.skillSynonyms || {};
-    return map[cleaned] || cleaned;
+    return SYNONYM_LOOKUP[cleaned] || cleaned;
   }
 
   function parseMinStipend(stipendRange) {
@@ -399,8 +429,11 @@
         (acc, subs) => acc + Object.values(subs).reduce((a, arr) => a + arr.length, 0),
         0
       );
+    const domainCount = Object.keys(SEED.technicalCategories || {}).length;
     document.getElementById('home-skills-count').textContent = `${catCount}+`;
     document.getElementById('home-paths-count').textContent = `${(SEED.learningPaths || []).length}`;
+    const domEl = document.getElementById('home-domains-count');
+    if (domEl && domainCount > 0) domEl.textContent = `${domainCount}`;
   }
 
   function setWizardStep(step) {
@@ -544,7 +577,15 @@
       });
 
       document.getElementById('wiz-submit-btn').addEventListener('click', runMatcher);
-      document.getElementById('filter-eligible-only').addEventListener('change', renderMatcherResults);
+      document.getElementById('filter-eligible-only').addEventListener('change', () => {
+        State.matcherPage = 1;
+        renderMatcherResults();
+      });
+      document.getElementById('filter-results-search')?.addEventListener('input', (e) => {
+        State.resultsSearch = e.target.value.trim().toLowerCase();
+        State.matcherPage = 1;
+        renderMatcherResults();
+      });
       document.getElementById('open-simulator-btn').addEventListener('click', openWhatIfSimulator);
     }
 
@@ -566,6 +607,7 @@
       non_technical_skills: Array.from(State.selectedSoft),
     };
     State.lastInput = profile;
+    State.matcherPage = 1;
     State.lastRecs = scoreCompanies(profile);
     document.getElementById('wiz-results-section').classList.remove('hidden');
     renderMatcherResults();
@@ -576,6 +618,9 @@
     const c = rec.company;
     const apps = getApplications();
     const applied = apps.some((a) => a.company_id === c.id);
+    const vtuHref = safeUrl(
+      c.apply_url || c.internyet_url || (c.vtu_approved !== false ? 'https://vtu.internyet.in/companies' : c.website)
+    );
     const matchedHtml = rec.matched.slice(0, 6).map((s) => `<span class="gap-pill gap-ok"><i class="fas fa-check"></i> ${escapeHtml(s)}</span>`).join('');
     const missingHtml = rec.missing.slice(0, 4).map((s) => `<span class="gap-pill gap-miss"><i class="fas fa-plus"></i> ${escapeHtml(s)}</span>`).join('');
 
@@ -601,6 +646,9 @@
         <button type="button" class="btn btn-sm btn-primary" data-apply-id="${c.id}" data-score="${rec.overall_score}" ${applied ? 'disabled' : ''}>
           <i class="fas ${applied ? 'fa-check' : 'fa-paper-plane'}"></i> ${applied ? 'Applied' : 'Apply & Track'}
         </button>
+        ${c.vtu_approved !== false ? `<a href="${vtuHref}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-glass">
+          <i class="fas fa-graduation-cap"></i> Apply on VTU Internyet
+        </a>` : ''}
         <button type="button" class="btn btn-sm btn-glass" data-radar-idx="${index}">
           <i class="fas fa-chart-area"></i> Score Radar
         </button>
@@ -626,13 +674,61 @@
 
   function renderMatcherResults() {
     const eligibleOnly = document.getElementById('filter-eligible-only').checked;
-    const list = eligibleOnly ? State.lastRecs.filter((r) => r.eligible) : State.lastRecs;
-    document.getElementById('wiz-results-meta').textContent = `Showing ${list.length} ranked VTU opportunities`;
+    const q = State.resultsSearch || '';
+    const filtered = State.lastRecs
+      .filter((r) => !eligibleOnly || r.eligible)
+      .filter((r) => {
+        if (!q) return true;
+        const c = r.company;
+        const hay = [
+          c.name,
+          c.location,
+          c.description,
+          ...(c.technical_skills || []),
+          ...(c.programming_languages || []),
+        ]
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
+      });
+
+    const totalItems = filtered.length;
+    const perPage = State.matcherPerPage;
+    const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
+    State.matcherPage = Math.max(1, Math.min(State.matcherPage, totalPages));
+    const start = (State.matcherPage - 1) * perPage;
+    const pageSlice = filtered.slice(start, start + perPage);
+
+    document.getElementById('wiz-results-meta').textContent = `Showing ${pageSlice.length} of ${totalItems} ranked VTU opportunities`;
     const grid = document.getElementById('wiz-results-grid');
-    grid.innerHTML = list.length
-      ? list.map((r, i) => buildCompanyCardHtml(r, i)).join('')
+    grid.innerHTML = pageSlice.length
+      ? pageSlice.map((r, i) => buildCompanyCardHtml(r, i)).join('')
       : '<div class="glass-card"><p style="color: var(--text-secondary);">No companies matched the selected filters. Adjust location, stipend, or eligibility filter.</p></div>';
-    attachResultActions(grid, list);
+    attachResultActions(grid, pageSlice);
+
+    const pagEl = document.getElementById('wiz-results-pagination');
+    if (pagEl) {
+      pagEl.innerHTML =
+        totalPages > 1
+          ? `<span style="color: var(--text-secondary); font-size: 0.9rem;">Page <strong>${State.matcherPage}</strong> of <strong>${totalPages}</strong> (${totalItems} matched)</span>
+             <div style="display:flex; gap:0.5rem;">
+               <button type="button" class="btn btn-sm btn-glass" id="wiz-page-prev" ${State.matcherPage <= 1 ? 'disabled' : ''}>&larr; Prev</button>
+               <button type="button" class="btn btn-sm btn-glass" id="wiz-page-next" ${State.matcherPage >= totalPages ? 'disabled' : ''}>Next &rarr;</button>
+             </div>`
+          : '';
+      document.getElementById('wiz-page-prev')?.addEventListener('click', () => {
+        if (State.matcherPage > 1) {
+          State.matcherPage -= 1;
+          renderMatcherResults();
+        }
+      });
+      document.getElementById('wiz-page-next')?.addEventListener('click', () => {
+        if (State.matcherPage < totalPages) {
+          State.matcherPage += 1;
+          renderMatcherResults();
+        }
+      });
+    }
   }
 
   function applyToCompany(companyId, matchScore) {
@@ -1069,15 +1165,162 @@
     }
   }
 
+  function parseCsvText(csvText) {
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let inQuotes = false;
+    for (let i = 0; i < csvText.length; i++) {
+      const ch = csvText[i];
+      if (inQuotes) {
+        if (ch === '"' && csvText[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cell += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(cell.trim());
+        cell = '';
+      } else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && csvText[i + 1] === '\n') i++;
+        row.push(cell.trim());
+        if (row.some(Boolean)) rows.push(row);
+        row = [];
+        cell = '';
+      } else {
+        cell += ch;
+      }
+    }
+    row.push(cell.trim());
+    if (row.some(Boolean)) rows.push(row);
+    if (rows.length < 2) return [];
+    const headers = rows[0].map((h) => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+    return rows.slice(1).map((vals) => {
+      const obj = {};
+      headers.forEach((h, idx) => {
+        obj[h] = vals[idx] ?? '';
+      });
+      return obj;
+    });
+  }
+
+  function inferStaticDomainSkills(domainText) {
+    const t = String(domainText || '').toLowerCase();
+    if (/ai|ml|data|genai|nlp/.test(t)) return [['Machine Learning', 'Generative AI', 'Data Analysis', 'SQL'], ['Python', 'SQL']];
+    if (/embedded|vlsi|iot|ece|pcb|fpga/.test(t)) return [['Embedded Systems', 'IoT', 'VLSI Design', 'PCB Design'], ['Embedded C', 'C', 'Verilog']];
+    if (/mech|cad|solidworks|ansys|ev|robot/.test(t)) return [['AutoCAD', 'SolidWorks', 'CAD/Design Tools', 'EV Technology'], ['MATLAB', 'Python']];
+    if (/civil|bim|staad|revit/.test(t)) return [['AutoCAD', 'STAAD.Pro', 'Revit & BIM', 'Safety Compliance'], ['MATLAB', 'Python']];
+    if (/cloud|devops|kubernetes|aws/.test(t)) return [['Cloud Computing', 'AWS', 'Docker', 'Kubernetes', 'CI/CD'], ['Python', 'Shell Script']];
+    if (/cyber|security|infosec/.test(t)) return [['Cybersecurity', 'Network & System Defense', 'Ethical Hacking'], ['Python', 'Shell Script']];
+    if (/finance|mba|erp|business|hr/.test(t)) return [['Financial Modeling', 'Business Analytics', 'Microsoft Excel'], ['SQL', 'VBA']];
+    return [['Web Development', 'React', 'REST API', 'SQL'], ['JavaScript', 'Python', 'Java']];
+  }
+
+  function downloadStaticCsvTemplate() {
+    const csv =
+      'Name,Domain,Location,Description,Min CGPA,Min SGPA,Duration,Stipend,Technical Skills,Programming Languages,Non-Technical Skills,Website,Internyet URL,Active,VTU Approved\n' +
+      'Sample VTU AI Tech Pvt Ltd,AI & Data Science,"Bangalore, Karnataka","GenAI and Python internships",7.0,7.0,6 months,"25,000 - 35,000","Generative AI, RAG & Vector DBs, FastAPI","Python, SQL","Communication, Problem Solving",https://example-vtu-partner.in,https://vtu.internyet.in/companies,True,True\n';
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'vtu_companies_template.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   let adminInit = false;
   function renderAdminConsole() {
     if (getSession().role !== 'admin') return;
     if (!adminInit) {
       adminInit = true;
       document.getElementById('admin-add-company-btn').addEventListener('click', () => openAdminCompanyModal(null));
+      document.getElementById('admin-csv-template-btn')?.addEventListener('click', downloadStaticCsvTemplate);
+      document.getElementById('admin-import-csv-btn')?.addEventListener('click', () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.csv';
+        input.onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const parsed = parseCsvText(String(reader.result || ''));
+            const existing = getCompanies();
+            const byName = new Map(existing.map((c) => [String(c.name || '').toLowerCase(), c]));
+            let added = 0;
+            let updated = 0;
+            parsed.forEach((row, idx) => {
+              const name = row['name'] || row['company name'] || row['company'] || '';
+              if (!name) return;
+              const splitList = (raw) => String(raw || '').split(',').map((s) => s.trim()).filter(Boolean);
+              const dom = row['domain'] || row['category'] || row['description'] || '';
+              let tech = splitList(row['technical skills'] || row['skills']);
+              let langs = splitList(row['programming languages'] || row['languages']);
+              if (!tech.length) {
+                const inf = inferStaticDomainSkills(dom);
+                tech = inf[0];
+                if (!langs.length) langs = inf[1];
+              }
+              const soft = splitList(row['non-technical skills'] || row['soft skills']);
+              const record = {
+                name,
+                location: row['location'] || row['city'] || 'Karnataka',
+                description: row['description'] || (dom ? `${dom} internship opportunity` : ''),
+                min_cgpa: Number(row['min cgpa'] || row['cgpa'] || 6.0) || 6.0,
+                min_sgpa: Number(row['min sgpa'] || row['sgpa'] || 6.0) || 6.0,
+                duration: row['duration'] || '6 months',
+                stipend_range: row['stipend'] || row['stipend range'] || 'Negotiable',
+                website: row['website'] || row['url'] || '',
+                internyet_url: row['internyet url'] || row['vtu url'] || row['apply url'] || 'https://vtu.internyet.in/companies',
+                technical_skills: tech,
+                programming_languages: langs,
+                non_technical_skills: soft.length ? soft : ['Communication', 'Teamwork'],
+                is_active: String(row['active'] || 'true').toLowerCase() !== 'false',
+                vtu_approved: String(row['vtu approved'] || 'true').toLowerCase() !== 'false',
+              };
+              const match = byName.get(name.toLowerCase());
+              if (match) {
+                Object.assign(match, record);
+                updated++;
+              } else {
+                const nextObj = Object.assign({ id: Date.now() + idx }, record);
+                existing.push(nextObj);
+                byName.set(name.toLowerCase(), nextObj);
+                added++;
+              }
+            });
+            writeStorage(STORAGE_KEYS.companies, existing);
+            State.adminPage = 1;
+            renderAdminConsole();
+            window.SkillZenUI.toast(`Imported ${added} new, updated ${updated} VTU companies!`, 'success');
+          };
+          reader.readAsText(file);
+        };
+        input.click();
+      });
+      document.getElementById('admin-company-search')?.addEventListener('input', (e) => {
+        State.adminSearch = e.target.value.trim().toLowerCase();
+        State.adminPage = 1;
+        renderAdminConsole();
+      });
     }
 
-    const companies = getCompanies();
+    const allCompanies = getCompanies();
+    const filtered = allCompanies.filter((c) => {
+      if (!State.adminSearch) return true;
+      return `${c.name} ${c.location} ${(c.technical_skills || []).join(' ')}`.toLowerCase().includes(State.adminSearch);
+    });
+    const totalPages = Math.max(1, Math.ceil(filtered.length / State.adminPerPage));
+    State.adminPage = Math.max(1, Math.min(State.adminPage, totalPages));
+    const start = (State.adminPage - 1) * State.adminPerPage;
+    const companies = filtered.slice(start, start + State.adminPerPage);
+
     document.getElementById('admin-companies-tbody').innerHTML = companies
       .map(
         (c) => `<tr>
@@ -1087,12 +1330,34 @@
           <td>${escapeHtml(c.stipend_range)}</td>
           <td>${escapeHtml((c.technical_skills || []).slice(0, 4).join(', '))}</td>
           <td>
+            <a href="${safeUrl(c.apply_url || c.internyet_url || 'https://vtu.internyet.in/companies')}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-glass" title="Open VTU Internyet"><i class="fas fa-graduation-cap"></i></a>
             <button type="button" class="btn btn-sm btn-glass" data-edit-comp="${c.id}"><i class="fas fa-edit"></i></button>
             <button type="button" class="btn btn-sm btn-danger" data-del-comp="${c.id}"><i class="fas fa-trash"></i></button>
           </td>
         </tr>`
       )
       .join('');
+
+    const pagBox = document.getElementById('admin-companies-pagination');
+    if (pagBox) {
+      pagBox.innerHTML = `<span style="color: var(--text-secondary); font-size: 0.85rem;">Showing ${companies.length} of ${filtered.length} companies (Page ${State.adminPage}/${totalPages})</span>
+        ${totalPages > 1 ? `<div style="display:flex; gap:0.5rem;">
+          <button type="button" class="btn btn-sm btn-glass" id="admin-static-prev" ${State.adminPage <= 1 ? 'disabled' : ''}>Prev</button>
+          <button type="button" class="btn btn-sm btn-glass" id="admin-static-next" ${State.adminPage >= totalPages ? 'disabled' : ''}>Next</button>
+        </div>` : ''}`;
+      document.getElementById('admin-static-prev')?.addEventListener('click', () => {
+        if (State.adminPage > 1) {
+          State.adminPage -= 1;
+          renderAdminConsole();
+        }
+      });
+      document.getElementById('admin-static-next')?.addEventListener('click', () => {
+        if (State.adminPage < totalPages) {
+          State.adminPage += 1;
+          renderAdminConsole();
+        }
+      });
+    }
 
     document.querySelectorAll('[data-edit-comp]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -1156,6 +1421,7 @@
           <div class="form-group"><label class="form-label">Min CGPA *</label><input id="ac-cgpa" type="number" step="0.1" min="0" max="10" class="form-input" value="${existing?.min_cgpa ?? 7.0}" required></div>
         </div>
         <div class="form-group"><label class="form-label">Stipend Range</label><input id="ac-stipend" class="form-input" value="${escapeHtml(existing?.stipend_range || '25,000 - 35,000')}"></div>
+        <div class="form-group"><label class="form-label">VTU Internyet URL</label><input id="ac-internyet" type="url" class="form-input" value="${escapeHtml(existing?.internyet_url || '')}" placeholder="https://vtu.internyet.in/companies"></div>
         <div class="form-group"><label class="form-label">Technical Skills (comma-separated)</label><input id="ac-tech" class="form-input" value="${escapeHtml((existing?.technical_skills || []).join(', '))}"></div>
         <div class="form-group"><label class="form-label">Programming Languages (comma-separated)</label><input id="ac-langs" class="form-input" value="${escapeHtml((existing?.programming_languages || []).join(', '))}"></div>
         <div class="form-group"><label class="form-label">Description</label><textarea id="ac-desc" class="form-input" rows="2">${escapeHtml(existing?.description || '')}</textarea></div>
@@ -1180,6 +1446,7 @@
                 location: document.getElementById('ac-loc').value.trim(),
                 min_cgpa: Number(document.getElementById('ac-cgpa').value),
                 stipend_range: document.getElementById('ac-stipend').value.trim(),
+                internyet_url: document.getElementById('ac-internyet').value.trim(),
                 technical_skills: splitCsv('ac-tech'),
                 programming_languages: splitCsv('ac-langs'),
                 description: document.getElementById('ac-desc').value.trim(),
@@ -1195,7 +1462,9 @@
           min_cgpa: Number(document.getElementById('ac-cgpa').value),
           min_sgpa: 6.5,
           stipend_range: document.getElementById('ac-stipend').value.trim(),
+          internyet_url: document.getElementById('ac-internyet').value.trim() || 'https://vtu.internyet.in/companies',
           duration: '6 Months',
+          vtu_approved: true,
           technical_skills: splitCsv('ac-tech'),
           programming_languages: splitCsv('ac-langs'),
           non_technical_skills: ['Problem Solving', 'Teamwork'],

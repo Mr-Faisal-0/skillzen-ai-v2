@@ -17,6 +17,7 @@ from app.ai_engine import (
     get_domain_tags,
     normalize_skill,
     parse_stipend_min,
+    serialize_company_summary,
 )
 
 try:
@@ -218,27 +219,7 @@ class AdvancedAI:
             )
 
             recommendations.append({
-                'company': {
-                    'id': company.id,
-                    'name': company.name,
-                    'description': company.description,
-                    'location': company.location,
-                    'email': company.email,
-                    'phone': company.phone,
-                    'website': company.website,
-                    'min_cgpa': float(company.min_cgpa),
-                    'min_sgpa': float(company.min_sgpa),
-                    'technical_skills': company.get_technical_skills(),
-                    'non_technical_skills': company.get_non_technical_skills(),
-                    'programming_languages': company.get_programming_languages(),
-                    'duration': company.internship_duration,
-                    'stipend_range': company.stipend_range,
-                    'stipend_min': parse_stipend_min(company.stipend_range),
-                    'is_active': bool(company.is_active),
-                    'vtu_approved': bool(company.vtu_approved),
-                    'view_count': company.view_count or 0,
-                    'application_count': company.application_count or 0,
-                },
+                'company': serialize_company_summary(company),
                 'eligible': bool(eligibility['eligible']),
                 'eligibility': eligibility,
                 'scores': {
@@ -312,6 +293,7 @@ class AdvancedAI:
                 'Python', 'Java', 'JavaScript', 'C++', 'SQL', 'AWS', 'React',
                 'Machine Learning', 'Generative AI', 'Cybersecurity', 'Cloud Computing',
                 'UI/UX Design', 'CAD/Design Tools', 'Financial Modeling',
+                'Embedded Systems', 'IoT', 'VLSI Design', 'EV Technology', 'AutoCAD',
             ]
         }
         missing_critical = [

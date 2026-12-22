@@ -216,6 +216,7 @@ def seed_database():
             email=data['email'],
             phone=data['phone'],
             website=data['website'],
+            internyet_url=data.get('internyet_url'),
             min_cgpa=data['min_cgpa'],
             min_sgpa=data['min_sgpa'],
             internship_duration=data['duration'],

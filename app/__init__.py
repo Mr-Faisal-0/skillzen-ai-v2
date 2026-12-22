@@ -18,11 +18,19 @@ login_manager = LoginManager()
 def _ensure_schema_columns():
     """Add any newly introduced columns on pre-existing SQLite/SQL tables."""
     inspector = inspect(db.engine)
-    if 'student_profiles_extended' in inspector.get_table_names():
+    tables = set(inspector.get_table_names())
+    if 'student_profiles_extended' in tables:
         columns = {col['name'] for col in inspector.get_columns('student_profiles_extended')}
         if 'password_hash' not in columns:
             db.session.execute(
                 text('ALTER TABLE student_profiles_extended ADD COLUMN password_hash VARCHAR(255)')
+            )
+            db.session.commit()
+    if 'companies' in tables:
+        comp_columns = {col['name'] for col in inspector.get_columns('companies')}
+        if 'internyet_url' not in comp_columns:
+            db.session.execute(
+                text('ALTER TABLE companies ADD COLUMN internyet_url VARCHAR(300)')
             )
             db.session.commit()
 
