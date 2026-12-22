@@ -6,6 +6,7 @@ from flask_cors import CORS
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import inspect, text
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 load_dotenv()
 
@@ -28,8 +29,13 @@ def _ensure_schema_columns():
 def create_app(config_overrides=None):
     app = Flask(__name__, template_folder='../templates', static_folder='../static')
 
+    is_vercel = bool(os.getenv('VERCEL') or os.getenv('VERCEL_ENV'))
+
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'dev-secret-key-12345')
-    database_url = os.getenv('DATABASE_URL', 'sqlite:///skillzen.db')
+    default_db = 'sqlite:////tmp/skillzen.db' if is_vercel else 'sqlite:///skillzen.db'
+    database_url = os.getenv('DATABASE_URL', default_db)
+    if is_vercel and database_url.startswith('sqlite:///') and not database_url.startswith('sqlite:////tmp/'):
+        database_url = 'sqlite:////tmp/skillzen.db'
     if database_url.startswith('postgres://'):
         database_url = database_url.replace('postgres://', 'postgresql://', 1)
     app.config['SQLALCHEMY_DATABASE_URI'] = database_url
@@ -37,6 +43,10 @@ def create_app(config_overrides=None):
     app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # 5MB max upload size
     app.config['SESSION_COOKIE_HTTPONLY'] = True
     app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+    if is_vercel:
+        app.config['SESSION_COOKIE_SECURE'] = True
+        app.config['UPLOAD_FOLDER'] = os.getenv('UPLOAD_FOLDER', '/tmp/skillzen_uploads')
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
     app.config['ADMIN_EMAIL'] = os.getenv('ADMIN_EMAIL', 'admin@skillzen.com').strip().lower()
 
     if config_overrides:
@@ -84,6 +94,13 @@ def create_app(config_overrides=None):
                 admin.email = admin_email
             admin.set_password(admin_password)
             db.session.commit()
+
+            from app.models import Company, LearningPath
+            if Company.query.count() == 0 or LearningPath.query.count() == 0:
+                from seed_data import seed_database
+                from seed_advanced import seed_all
+                seed_database()
+                seed_all()
 
     return app
 

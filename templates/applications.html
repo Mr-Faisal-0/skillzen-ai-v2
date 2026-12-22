@@ -3,7 +3,7 @@
 {% block title %}My Applications - SkillZen AI{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css', v='2.1') }}">
 <style>
   .applications-container {
     max-width: 1200px;
@@ -48,8 +48,12 @@
   .status-tab .badge {
     padding: 0.1rem 0.5rem;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(15, 23, 42, 0.08);
     font-size: 0.78rem;
+  }
+
+  .status-tab.active .badge {
+    background: rgba(255, 255, 255, 0.24);
   }
 
   .application-card {
@@ -95,12 +99,12 @@
     letter-spacing: 0.04em;
   }
 
-  .status-badge.applied { background: rgba(79, 172, 254, 0.16); color: #70c1ff; }
-  .status-badge.viewed { background: rgba(255, 152, 0, 0.16); color: #ffb74d; }
-  .status-badge.shortlisted { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
-  .status-badge.interview { background: rgba(251, 191, 36, 0.18); color: #fde68a; }
-  .status-badge.accepted { background: rgba(52, 211, 153, 0.18); color: #6ee787; }
-  .status-badge.rejected { background: rgba(248, 113, 113, 0.18); color: #ff8596; }
+  .status-badge.applied { background: rgba(14, 165, 233, 0.14); color: #0369a1; }
+  .status-badge.viewed { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+  .status-badge.shortlisted { background: rgba(124, 58, 237, 0.14); color: #6d28d9; }
+  .status-badge.interview { background: rgba(217, 119, 6, 0.16); color: #92400e; }
+  .status-badge.accepted { background: rgba(16, 185, 129, 0.15); color: #047857; }
+  .status-badge.rejected { background: rgba(225, 29, 72, 0.12); color: #be123c; }
 
   .app-footer {
     display: flex;
@@ -150,5 +154,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{{ url_for('static', filename='js/applications.js') }}"></script>
+<script src="{{ url_for('static', filename='js/applications.js', v='2.1') }}"></script>
 {% endblock %}

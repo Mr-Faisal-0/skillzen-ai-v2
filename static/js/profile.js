@@ -176,7 +176,7 @@ class ProfileManager {
               <strong>Add next:</strong>
               ${missing.map((f) => `<span class="missing-field-tag">${escapeHtml(f)}</span>`).join('')}
             </div>`
-          : `<div style="color: #6ee787; font-weight: 600;"><i class="fas fa-check-circle"></i> Your profile is 100% ready for recruiters!</div>`
+          : `<div style="color: #047857; font-weight: 600;"><i class="fas fa-check-circle"></i> Your profile is 100% ready for recruiters!</div>`
       }
     `;
   }

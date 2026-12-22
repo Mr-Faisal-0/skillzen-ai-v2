@@ -3,7 +3,7 @@
 {% block title %}Student Dashboard - SkillZen AI{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css', v='2.1') }}">
 <style>
   .sd-banner {
     background: var(--gradient-primary);
@@ -16,7 +16,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 1.25rem;
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.14);
   }
   .sd-banner h1 { color: #ffffff; margin-bottom: 0.35rem; font-size: clamp(1.7rem, 3vw, 2.3rem); }
   .sd-banner p { color: rgba(255, 255, 255, 0.9); margin: 0; }
@@ -124,6 +124,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
-<script src="{{ url_for('static', filename='js/student-dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js', v='2.1') }}"></script>
+<script src="{{ url_for('static', filename='js/student-dashboard.js', v='2.1') }}"></script>
 {% endblock %}

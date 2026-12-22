@@ -526,7 +526,7 @@ class SkillZenApp {
     const { company, scores, gap_analysis, eligible } = recommendation;
 
     const score = Number(scores.total_score || 0);
-    const ringColor = score >= 80 ? '#4facfe' : score >= 60 ? '#a78bfa' : '#ff7b72';
+    const ringColor = score >= 80 ? '#059669' : score >= 60 ? '#4f46e5' : '#e11d48';
     const radius = 26;
     const circumference = 2 * Math.PI * radius;
     const dashOffset = circumference - (Math.min(100, Math.max(0, score)) / 100) * circumference;
@@ -554,7 +554,7 @@ class SkillZenApp {
           <div style="display: flex; align-items: center; gap: 0.75rem;">
             <div style="position: relative; width: 64px; height: 64px; flex-shrink: 0;">
               <svg width="64" height="64" viewBox="0 0 64 64" style="transform: rotate(-90deg);">
-                <circle cx="32" cy="32" r="${radius}" stroke="rgba(255,255,255,0.12)" stroke-width="5" fill="none"></circle>
+                <circle cx="32" cy="32" r="${radius}" stroke="rgba(79,70,229,0.14)" stroke-width="5" fill="none"></circle>
                 <circle cx="32" cy="32" r="${radius}" stroke="${ringColor}" stroke-width="5" fill="none"
                   stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" stroke-linecap="round"></circle>
               </svg>
@@ -624,7 +624,7 @@ class SkillZenApp {
       ...(rec.scores.lang_missing || []).map((l) => ({ name: l, type: 'lang' })),
     ];
     if (!missing.length) {
-      return '<span style="font-size: 0.85rem; color: #6ee787;">You already match every listed technical skill & language!</span>';
+      return '<span style="font-size: 0.85rem; color: #047857;">You already match every listed technical skill & language!</span>';
     }
     return missing
       .map(
@@ -672,8 +672,8 @@ class SkillZenApp {
     const preview = document.getElementById(`whatif-preview-${index}`);
     if (preview) {
       preview.innerHTML = `
-        Projected Match: <strong style="color: #6ee787;">${projected.toFixed(1)}%</strong>
-        ${delta > 0 ? `<span style="margin-left: 0.5rem; color: #6ee787;">(+${delta.toFixed(1)}%)</span>` : ''}
+        Projected Match: <strong style="color: #047857;">${projected.toFixed(1)}%</strong>
+        ${delta > 0 ? `<span style="margin-left: 0.5rem; color: #047857;">(+${delta.toFixed(1)}%)</span>` : ''}
       `;
     }
   }
@@ -684,13 +684,13 @@ class SkillZenApp {
     const actions = gap.priority_actions || [];
     if (!actions.length) {
       return `
-        <div style="padding: 0.9rem 1rem; background: rgba(79, 172, 254, 0.12); border-left: 4px solid #4facfe; border-radius: 10px;">
-          <strong style="color: #70c1ff;">Strong Match!</strong> ${escapeHtml(gap.recommendation || '')}
+        <div style="padding: 0.9rem 1rem; background: rgba(14, 165, 233, 0.1); border-left: 4px solid #0284c7; border-radius: 10px;">
+          <strong style="color: #0369a1;">Strong Match!</strong> ${escapeHtml(gap.recommendation || '')}
         </div>
       `;
     }
 
-    const colorMap = { CRITICAL: '#ff6b6b', HIGH: '#f5576c', MEDIUM: '#a78bfa', LOW: '#4facfe' };
+    const colorMap = { CRITICAL: '#be123c', HIGH: '#dc2626', MEDIUM: '#4f46e5', LOW: '#0284c7' };
     return `
       <div style="margin-top: 1rem; padding: 1rem; background: var(--glass-bg-secondary); border-left: 4px solid var(--accent-color); border-radius: 12px;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
@@ -730,6 +730,7 @@ class SkillZenApp {
       if (rec) {
         window.api.trackCompanyView(rec.company.id).catch(() => {});
         if (window.chartManager) {
+          const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#4f46e5';
           window.chartManager.createRadarChart(`radar-${index}`, {
             labels: ['CGPA', 'Technical', 'Languages', 'Soft Skills', 'Semantic AI'],
             datasets: [
@@ -742,9 +743,9 @@ class SkillZenApp {
                   rec.scores.soft_skills_score || rec.scores.non_technical_skills_score || 0,
                   rec.scores.semantic_similarity || 0,
                 ],
-                backgroundColor: 'rgba(167, 139, 250, 0.25)',
-                borderColor: '#a78bfa',
-                pointBackgroundColor: '#a78bfa',
+                backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                borderColor: accent,
+                pointBackgroundColor: accent,
                 borderWidth: 2,
               },
             ],

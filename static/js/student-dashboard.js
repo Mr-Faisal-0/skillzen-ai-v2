@@ -163,7 +163,7 @@ class StudentDashboardController {
             ? `<div style="margin-top: 0.65rem; display: flex; flex-wrap: wrap; gap: 0.35rem;">
                 ${missing.map((s) => `<a href="/learning-paths?skill=${encodeURIComponent(s)}" class="skill-badge missing">Learn ${escapeHtml(s)}</a>`).join('')}
               </div>`
-            : `<div style="margin-top: 0.55rem; font-size: 0.84rem; color: #6ee787;">All required technical skills matched!</div>`
+            : `<div style="margin-top: 0.55rem; font-size: 0.84rem; color: #047857;">All required technical skills matched!</div>`
         }
 
         <div style="margin-top: 0.85rem; display: flex; gap: 0.6rem; flex-wrap: wrap;">
@@ -196,7 +196,7 @@ class StudentDashboardController {
           <strong>${escapeHtml(p.skill_name)}</strong>
           <span style="font-size: 0.82rem; color: var(--accent-color); font-weight: 600;">${p.progress?.percent || 0}% done</span>
         </div>
-        <div style="height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 0.4rem;">
+        <div style="height: 6px; border-radius: 999px; background: rgba(79,70,229,0.14); overflow: hidden; margin-bottom: 0.4rem;">
           <div style="width: ${p.progress?.percent || 0}%; height: 100%; background: var(--gradient-primary);"></div>
         </div>
         <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: capitalize;">

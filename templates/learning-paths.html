@@ -3,7 +3,7 @@
 {% block title %}Learning Paths - SkillZen AI{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css', v='2.1') }}">
 <style>
   .learning-hero {
     background: var(--gradient-primary);
@@ -12,7 +12,7 @@
     text-align: center;
     color: #ffffff;
     margin-bottom: 2rem;
-    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
   }
 
   .learning-hero h1 { color: #ffffff; margin-bottom: 0.5rem; }
@@ -94,9 +94,9 @@
     text-transform: capitalize;
   }
 
-  .difficulty-badge.beginner { background: rgba(52, 211, 153, 0.16); color: #6ee787; }
-  .difficulty-badge.intermediate { background: rgba(251, 191, 36, 0.16); color: #fde68a; }
-  .difficulty-badge.advanced { background: rgba(248, 113, 113, 0.16); color: #ff8596; }
+  .difficulty-badge.beginner { background: rgba(16, 185, 129, 0.15); color: #047857; }
+  .difficulty-badge.intermediate { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+  .difficulty-badge.advanced { background: rgba(225, 29, 72, 0.12); color: #be123c; }
 
   .learning-steps {
     display: flex;
@@ -210,5 +210,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{{ url_for('static', filename='js/learning-paths.js') }}"></script>
+<script src="{{ url_for('static', filename='js/learning-paths.js', v='2.1') }}"></script>
 {% endblock %}

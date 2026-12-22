@@ -142,7 +142,7 @@ class LearningPathsPage {
           <span class="difficulty-badge ${escapeHtml(path.difficulty)}">${escapeHtml(path.difficulty)}</span>
         </div>
 
-        <div class="completeness-progress-track" style="height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-bottom: 1.25rem;">
+        <div class="completeness-progress-track" style="height: 8px; background: rgba(79,70,229,0.14); border-radius: 999px; overflow: hidden; margin-bottom: 1.25rem;">
           <div style="width: ${pct}%; height: 100%; background: var(--gradient-primary); transition: width 0.5s ease;"></div>
         </div>
 

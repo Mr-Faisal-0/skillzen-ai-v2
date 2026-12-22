@@ -11,7 +11,7 @@ import uuid
 from functools import wraps
 from urllib.parse import urlparse
 
-from flask import Blueprint, current_app, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, current_app, jsonify, redirect, render_template, request, send_from_directory, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.utils import secure_filename
 
@@ -253,6 +253,12 @@ def skill_trends_page():
 @main_bp.route('/learning-paths')
 def learning_paths_page():
     return render_template('learning-paths.html')
+
+
+@main_bp.route('/uploads/<path:subpath>')
+def serve_uploaded_file(subpath):
+    upload_root = current_app.config.get('UPLOAD_FOLDER', UPLOAD_FOLDER)
+    return send_from_directory(os.path.abspath(upload_root), subpath)
 
 
 # ============== AUTHENTICATION ROUTES ==============
@@ -807,7 +813,12 @@ def upload_avatar(user_id):
         filepath = os.path.join(avatars_dir, filename)
         file.save(filepath)
 
-        profile.avatar_url = f"/static/uploads/avatars/{filename}"
+        url_prefix = (
+            '/static/uploads'
+            if os.path.normpath(upload_root) == os.path.normpath(UPLOAD_FOLDER)
+            else '/uploads'
+        )
+        profile.avatar_url = f"{url_prefix}/avatars/{filename}"
         profile.calculate_completeness()
         db.session.commit()
 
@@ -862,7 +873,12 @@ def upload_resume(user_id):
         except Exception:
             pass
 
-        profile.resume_url = f"/static/uploads/resumes/{filename}"
+        url_prefix = (
+            '/static/uploads'
+            if os.path.normpath(upload_root) == os.path.normpath(UPLOAD_FOLDER)
+            else '/uploads'
+        )
+        profile.resume_url = f"{url_prefix}/resumes/{filename}"
         profile.calculate_completeness()
         db.session.commit()
 
