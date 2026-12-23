@@ -254,7 +254,7 @@ class AllOperationsE2ETestCase(unittest.TestCase):
 
         with self.app.app_context():
             stats = engine.get_platform_stats()
-            self.assertEqual(stats['total_companies'], 13)
+            self.assertEqual(stats['total_companies'], 15)
             self.assertGreaterEqual(stats['total_students'], 3)
 
             top = engine.get_top_skills(limit=5)
@@ -480,9 +480,10 @@ class AllOperationsE2ETestCase(unittest.TestCase):
 
         # Paginated /admin/companies and search
         paged_admin = self.client.get('/admin/companies?page=1&per_page=5&search=VLSI').get_json()
-        self.assertEqual(paged_admin['pagination']['total_items'], 1)
-        self.assertEqual(paged_admin['companies'][0]['internyet_url'], 'https://vtu.internyet.in/companies/vtu-vlsi')
-        self.assertEqual(paged_admin['companies'][0]['apply_url'], 'https://vtu.internyet.in/companies/vtu-vlsi')
+        self.assertGreaterEqual(paged_admin['pagination']['total_items'], 2)
+        vtu_vlsi = next(c for c in paged_admin['companies'] if c['name'] == 'VTU VLSI Core Tech')
+        self.assertEqual(vtu_vlsi['internyet_url'], 'https://vtu.internyet.in/companies/vtu-vlsi')
+        self.assertEqual(vtu_vlsi['apply_url'], 'https://vtu.internyet.in/companies/vtu-vlsi')
 
         # POST /api/skill-trends/update (admin)
         self.assertEqual(self.client.post('/api/skill-trends/update').status_code, 200)

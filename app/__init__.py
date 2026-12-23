@@ -109,11 +109,15 @@ def create_app(config_overrides=None):
                 ).first()
                 if admin is None:
                     admin = Admin(username=admin_email, email=admin_email)
+                    admin.set_password(admin_password)
                     db.session.add(admin)
                 else:
-                    admin.username = admin_email
-                    admin.email = admin_email
-                admin.set_password(admin_password)
+                    if admin.username != admin_email:
+                        admin.username = admin_email
+                    if admin.email != admin_email:
+                        admin.email = admin_email
+                    if not admin.check_password(admin_password):
+                        admin.set_password(admin_password)
 
                 if os.getenv('ALLOW_DEMO_LOGIN', 'false').lower() != 'true':
                     for demo_stu in StudentProfileExtended.query.filter(
@@ -129,6 +133,45 @@ def create_app(config_overrides=None):
                     from seed_advanced import seed_all
                     seed_database()
                     seed_all()
+                else:
+                    # One-time non-destructive core engineering expansion for existing deployments
+                    bosch = Company.query.filter_by(name='Bosch Global Software & Engineering').first()
+                    if bosch and 'Embedded Systems' not in bosch.get_technical_skills():
+                        from seed_data import COMPANIES
+                        bosch_seed = next((c for c in COMPANIES if c['name'] == 'Bosch Global Software & Engineering'), None)
+                        if bosch_seed:
+                            bosch.set_technical_skills(bosch_seed['technical_skills'])
+                            bosch.set_programming_languages(bosch_seed['programming_languages'])
+                        for extra_name in ('Tata Elxsi', 'L&T Technology Services'):
+                            if not Company.query.filter_by(name=extra_name).first():
+                                extra = next((c for c in COMPANIES if c['name'] == extra_name), None)
+                                if extra:
+                                    comp = Company(
+                                        name=extra['name'],
+                                        description=extra['description'],
+                                        location=extra['location'],
+                                        email=extra['email'],
+                                        phone=extra['phone'],
+                                        website=extra['website'],
+                                        internyet_url=extra.get('internyet_url'),
+                                        min_cgpa=extra['min_cgpa'],
+                                        min_sgpa=extra['min_sgpa'],
+                                        internship_duration=extra['duration'],
+                                        stipend_range=extra['stipend_range'],
+                                        is_active=True,
+                                        vtu_approved=True,
+                                    )
+                                    comp.set_technical_skills(extra['technical_skills'])
+                                    comp.set_non_technical_skills(extra['non_technical_skills'])
+                                    comp.set_programming_languages(extra['programming_languages'])
+                                    db.session.add(comp)
+                        db.session.commit()
+
+                # Warm-train the AI engine on all active companies at startup
+                from app.routes import advanced_ai
+                active_companies = Company.query.filter_by(is_active=True).all()
+                if active_companies:
+                    advanced_ai.train_ontology(extra_companies=active_companies)
             except IntegrityError:
                 db.session.rollback()
 

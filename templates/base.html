@@ -14,9 +14,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css', v='2.1') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css', v='2.1') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/animation.css', v='2.1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css', v='2.2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css', v='2.2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animation.css', v='2.2') }}">
 
     {% block extra_css %}{% endblock %}
 </head>
@@ -30,13 +30,15 @@
 
             <div class="nav-menu" id="nav-menu">
                 <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">Home</a>
-                <a href="/student-dashboard" class="nav-link {% if request.path == '/student-dashboard' %}active{% endif %}">Student Dashboard</a>
                 <a href="/student" class="nav-link {% if request.path == '/student' %}active{% endif %}">Find Internships</a>
+                <a href="/student-dashboard" class="nav-link {% if request.path == '/student-dashboard' %}active{% endif %}">Dashboard</a>
+                <a href="/learning-paths" class="nav-link {% if request.path == '/learning-paths' %}active{% endif %}">Roadmaps</a>
+                <a href="/skill-trends" class="nav-link {% if request.path == '/skill-trends' %}active{% endif %}">Trends</a>
                 <a href="/dashboard" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">Analytics</a>
-                <a href="/skill-trends" class="nav-link {% if request.path == '/skill-trends' %}active{% endif %}">Skill Trends</a>
-                <a href="/learning-paths" class="nav-link {% if request.path == '/learning-paths' %}active{% endif %}">Learning Paths</a>
+                {% if current_student %}
                 <a href="/applications" class="nav-link {% if request.path == '/applications' %}active{% endif %}">Applications</a>
                 <a href="/profile" class="nav-link {% if request.path == '/profile' %}active{% endif %}">Profile</a>
+                {% endif %}
                 {% if current_admin %}
                 <a href="/admin" class="nav-link {% if request.path == '/admin' %}active{% endif %}">Admin Console</a>
                 {% endif %}
@@ -46,15 +48,20 @@
                 {% if current_student %}
                 <a href="/student-dashboard" class="nav-user-pill" title="Open Student Dashboard">
                     <span class="nav-user-dot"></span>
-                    <span>{{ (current_student.full_name or 'Student').split(' ')[0] }}</span>
+                    <span class="nav-user-name">{{ (current_student.full_name or 'Student').split(' ')[0] }}</span>
                 </a>
-                <button type="button" class="nav-theme-quick" id="student-logout-btn" title="Sign out">
+                <button type="button" class="nav-theme-quick" id="student-logout-btn" title="Sign out" aria-label="Sign out">
                     <i class="fas fa-sign-out-alt"></i>
                 </button>
+                {% elif current_admin %}
+                <a href="/admin" class="nav-user-pill" title="Open Admin Console">
+                    <span class="nav-user-dot"></span>
+                    <span class="nav-user-name">Admin</span>
+                </a>
                 {% else %}
                 <a href="/login" class="nav-user-pill">
                     <i class="fas fa-sign-in-alt"></i>
-                    <span>Log in</span>
+                    <span class="nav-user-name">Log in</span>
                 </a>
                 {% endif %}
 
@@ -129,8 +136,8 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script src="{{ url_for('static', filename='js/api.js', v='2.1') }}"></script>
-    <script src="{{ url_for('static', filename='js/theme-manager.js', v='2.1') }}"></script>
+    <script src="{{ url_for('static', filename='js/api.js', v='2.2') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme-manager.js', v='2.2') }}"></script>
 
     {% block extra_js %}{% endblock %}
 

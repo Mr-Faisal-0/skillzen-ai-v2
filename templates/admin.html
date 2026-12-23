@@ -3,7 +3,7 @@
 {% block title %}Admin Portal - SkillZen AI{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css', v='2.1') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css', v='2.2') }}">
 <style>
   .admin-container {
     max-width: 1400px;
@@ -199,7 +199,7 @@
         <label class="form-label">Description</label>
         <textarea id="company-description" class="form-input" rows="2"></textarea>
       </div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+      <div class="form-grid-2">
         <div class="form-group">
           <label class="form-label">Location</label>
           <input type="text" id="company-location" class="form-input" placeholder="Bangalore, Karnataka">
@@ -432,7 +432,9 @@ class AdminPanel {
     try {
       const res = await window.api.getAdminApplications(status);
       this.applications = res.applications || [];
-      document.getElementById('total-admin-apps').textContent = this.applications.length;
+      if (status === 'all') {
+        document.getElementById('total-admin-apps').textContent = this.applications.length;
+      }
       this.renderApplicationsTable();
     } catch (_) {}
   }

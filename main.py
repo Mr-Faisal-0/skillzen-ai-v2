@@ -107,11 +107,30 @@ def train_ai():
     Train and evaluate the SkillZen AI matcher across all domain clusters
     Usage: flask train-ai
     """
+    from app.ai_engine import CAREER_TRACK_PRESETS
     from app.ai_engine_advanced import AdvancedAI
+
     companies = Company.query.filter_by(is_active=True).all()
     engine = AdvancedAI(use_bert=False)
     vocab_size = engine.train_ontology(extra_companies=companies)
     print(f"Trained AI ontology + {len(companies)} companies (vocabulary size: {vocab_size})")
+    for preset in CAREER_TRACK_PRESETS:
+        recs = engine.recommend_with_advanced_ai(
+            {
+                'cgpa': preset['cgpa'],
+                'sgpa': preset['sgpa'],
+                'technical_skills': preset['technical_skills'],
+                'programming_languages': preset['programming_languages'],
+                'non_technical_skills': preset['non_technical_skills'],
+            },
+            companies,
+        )
+        top = recs[0] if recs else None
+        if top:
+            print(
+                f"  [{preset['label']}] -> Top Match: {top['company']['name']} "
+                f"({top['scores']['total_score']}%, semantic {top['scores']['semantic_similarity']}%)"
+            )
 
 
 def sync_docs_seed(output_path=None):
@@ -120,6 +139,7 @@ def sync_docs_seed(output_path=None):
     import re
     from pathlib import Path
     from app.ai_engine import (
+        CAREER_TRACK_PRESETS,
         NON_TECHNICAL_SKILLS_CATALOG,
         PROGRAMMING_LANGUAGES_CATALOG,
         SKILL_SYNONYMS,
@@ -135,6 +155,7 @@ def sync_docs_seed(output_path=None):
     seed_obj['programmingLanguages'] = PROGRAMMING_LANGUAGES_CATALOG
     seed_obj['nonTechnicalSkills'] = NON_TECHNICAL_SKILLS_CATALOG
     seed_obj['skillSynonyms'] = SKILL_SYNONYMS
+    seed_obj['trackPresets'] = CAREER_TRACK_PRESETS
     seed_obj.pop('demoStudent', None)
 
     active_companies = Company.query.filter_by(is_active=True).order_by(Company.id.asc()).all()

@@ -33,6 +33,7 @@
 
   --gradient-primary: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
   --gradient-secondary: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+  --gradient-tertiary: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
 }
 
 [data-theme="light-ocean"] {
@@ -64,6 +65,7 @@
 
   --gradient-primary: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
   --gradient-secondary: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
+  --gradient-tertiary: linear-gradient(135deg, #059669 0%, #0d9488 100%);
 }
 
 [data-theme="light-emerald"] {
@@ -95,6 +97,7 @@
 
   --gradient-primary: linear-gradient(135deg, #059669 0%, #0d9488 100%);
   --gradient-secondary: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+  --gradient-tertiary: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
 }
 
 [data-theme="light-rose"] {
@@ -126,6 +129,7 @@
 
   --gradient-primary: linear-gradient(135deg, #e11d48 0%, #db2777 100%);
   --gradient-secondary: linear-gradient(135deg, #f43f5e 0%, #ec4899 100%);
+  --gradient-tertiary: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
 }
 
 /* Header-Consolidated Theme Menu */

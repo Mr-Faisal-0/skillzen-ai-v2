@@ -81,7 +81,7 @@ class ProfileManager {
       <div class="profile-avatar-wrapper">
         ${
           profile.avatar_url
-            ? `<img src="${safeUrl(profile.avatar_url)}" alt="${escapeHtml(profile.full_name)}" class="profile-avatar">`
+            ? `<img src="${safeUrl(profile.avatar_url)}" alt="${escapeHtml(profile.full_name)}" class="profile-avatar" onerror="this.outerHTML='<div class=\\'profile-avatar\\'>${escapeHtml(initials)}</div>'">`
             : `<div class="profile-avatar">${escapeHtml(initials)}</div>`
         }
         <button type="button" class="avatar-upload-btn" onclick="profileManager.uploadAvatar()" title="Upload Avatar">
@@ -430,7 +430,7 @@ class ProfileManager {
     this._openModal(
       'Edit Profile & Preferences',
       `
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div class="form-grid-2">
         <div class="form-group">
           <label class="form-label">Full Name</label>
           <input type="text" name="full_name" class="form-input" value="${escapeHtml(p.full_name || '')}" required>

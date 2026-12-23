@@ -58,6 +58,14 @@
     table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     table.data-table th, table.data-table td { text-align: left; padding: 0.78rem 0.7rem; border-bottom: 1px solid var(--glass-border); }
     table.data-table th { color: var(--accent-color); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.15rem; margin: 0 auto 3rem; text-align: left; }
+    .how-card { background: var(--glass-bg-primary); border: 1px solid var(--glass-border); border-radius: 18px; padding: 1.35rem; }
+    .how-num { width: 30px; height: 30px; border-radius: 50%; background: var(--gradient-primary); color: #fff; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.65rem; }
+    .quick-tracks-box { max-width: 960px; margin: 0 auto 3rem; background: var(--glass-bg-primary); border: 1px solid var(--glass-border); border-radius: 22px; padding: 1.5rem; box-shadow: var(--shadow-md); }
+    .quick-tracks-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55rem; margin-top: 0.85rem; }
+    .quick-track-pill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.52rem 0.95rem; border-radius: 999px; background: var(--glass-bg-secondary); border: 1px solid var(--glass-border); color: var(--text-primary); font-size: 0.86rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease; }
+    .quick-track-pill i { color: var(--accent-color); }
+    .quick-track-pill:hover { transform: translateY(-2px); border-color: var(--accent-color); background: rgba(79, 70, 229, 0.08); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -71,22 +79,22 @@
 
       <div class="nav-menu" id="nav-menu">
         <a href="#home" class="nav-link active" data-route="home">Home</a>
-        <a href="#student-dashboard" class="nav-link" data-route="student-dashboard">Student Dashboard</a>
         <a href="#student" class="nav-link" data-route="student">Find Internships</a>
+        <a href="#student-dashboard" class="nav-link" data-route="student-dashboard">Dashboard</a>
+        <a href="#learning-paths" class="nav-link" data-route="learning-paths">Roadmaps</a>
+        <a href="#skill-trends" class="nav-link" data-route="skill-trends">Trends</a>
         <a href="#dashboard" class="nav-link" data-route="dashboard">Analytics</a>
-        <a href="#skill-trends" class="nav-link" data-route="skill-trends">Skill Trends</a>
-        <a href="#learning-paths" class="nav-link" data-route="learning-paths">Learning Paths</a>
-        <a href="#applications" class="nav-link" data-route="applications">Applications</a>
-        <a href="#profile" class="nav-link" data-route="profile">Profile</a>
+        <a href="#applications" class="nav-link hidden" id="nav-apps-link" data-route="applications">Applications</a>
+        <a href="#profile" class="nav-link hidden" id="nav-profile-link" data-route="profile">Profile</a>
         <a href="#admin" class="nav-link hidden" id="nav-admin-link" data-route="admin">Admin Console</a>
       </div>
 
       <div class="nav-actions">
         <a href="#login" class="nav-user-pill" id="nav-auth-pill" data-route="login">
           <i class="fas fa-sign-in-alt"></i>
-          <span>Log in</span>
+          <span class="nav-user-name">Log in</span>
         </a>
-        <button type="button" class="nav-theme-quick hidden" id="nav-logout-btn" title="Sign out">
+        <button type="button" class="nav-theme-quick hidden" id="nav-logout-btn" title="Sign out" aria-label="Sign out">
           <i class="fas fa-sign-out-alt"></i>
         </button>
         <div class="header-theme-wrap" id="header-theme-wrap">
@@ -107,32 +115,40 @@
       <div class="hero-section">
         <div class="hero-pill">
           <i class="fas fa-sparkles"></i>
-          <span>SkillZen AI v2.0 • VTU Internship &amp; Career Platform</span>
+          <span>SkillZen AI • VTU Internship &amp; Career Platform</span>
         </div>
         <h1 class="hero-title">
           Your Skills. Your Career.<br>
           <span class="gradient-text">Matched by AI.</span>
         </h1>
         <p class="hero-subtitle">
-          Discover VTU-approved internships across software, AI, design, business, and engineering, tailored to your skills with step-by-step career roadmaps.
+          Pick your VTU career track or profile, get instant AI-ranked internship matches across 5 engineering &amp; business domains, and close skill gaps with guided roadmaps.
         </p>
 
         <div class="cta-buttons">
           <a href="#student" class="btn btn-primary" data-route="student">
-            <i class="fas fa-compass"></i> Start Matching Now
-          </a>
-          <a href="#student" class="btn btn-ghost" data-route="student">
-            <i class="fas fa-briefcase"></i> Browse Internships
+            <i class="fas fa-magic"></i> Find My Internships
           </a>
           <a href="#learning-paths" class="btn btn-ghost" data-route="learning-paths">
             <i class="fas fa-road"></i> Explore Roadmaps
           </a>
         </div>
 
+        <div class="quick-tracks-box">
+          <div style="font-size: 0.88rem; font-weight: 700; color: var(--accent-color); text-transform: uppercase; letter-spacing: 0.05em;">
+            Instant 1-Click Match by Career Track
+          </div>
+          <div class="quick-tracks-list" id="home-quick-tracks"></div>
+        </div>
+
         <div class="live-stats-strip">
           <div class="live-stat-box">
+            <div class="live-stat-num" id="home-companies-count">16+</div>
+            <div style="color: var(--text-secondary); font-size: 0.9rem;">VTU Partner Companies</div>
+          </div>
+          <div class="live-stat-box">
             <div class="live-stat-num" id="home-skills-count">216+</div>
-            <div style="color: var(--text-secondary); font-size: 0.9rem;">Technical, Soft &amp; Language Skills</div>
+            <div style="color: var(--text-secondary); font-size: 0.9rem;">Normalized VTU Skills</div>
           </div>
           <div class="live-stat-box">
             <div class="live-stat-num" id="home-paths-count">15</div>
@@ -141,6 +157,24 @@
           <div class="live-stat-box">
             <div class="live-stat-num" id="home-domains-count">5</div>
             <div style="color: var(--text-secondary); font-size: 0.9rem;">Industry Skill Domains</div>
+          </div>
+        </div>
+
+        <div class="how-grid">
+          <div class="how-card">
+            <span class="how-num">1</span>
+            <h3 style="font-size: 1.1rem;">Pick a Track or Profile</h3>
+            <p style="font-size: 0.9rem; margin: 0;">Start in seconds with a curated career track or customize your CGPA, languages, and skills.</p>
+          </div>
+          <div class="how-card">
+            <span class="how-num">2</span>
+            <h3 style="font-size: 1.1rem;">Trained Hybrid AI Ranking</h3>
+            <p style="font-size: 0.9rem; margin: 0;">Ontology-aware TF-IDF similarity, alias normalization, and VTU CGPA cutoffs score every role transparently.</p>
+          </div>
+          <div class="how-card">
+            <span class="how-num">3</span>
+            <h3 style="font-size: 1.1rem;">Simulate &amp; Track Applications</h3>
+            <p style="font-size: 0.9rem; margin: 0;">Preview skill boosts in the What-If Simulator, follow linked roadmaps, and apply directly on VTU Internyet.</p>
           </div>
         </div>
 
@@ -153,7 +187,7 @@
           <div class="feature-card">
             <div class="feature-icon"><i class="fas fa-layer-group"></i></div>
             <h3>Diverse Career Fields</h3>
-            <p style="color: var(--text-secondary); margin-top: 0.45rem;">Covers Software, AI &amp; Data, Cloud, Security &amp; IT, Design &amp; Business Tools, plus Healthcare, Finance &amp; Engineering Trades.</p>
+            <p style="color: var(--text-secondary); margin-top: 0.45rem;">Covers Software, AI &amp; Data, Cloud, Security &amp; IT, Core Engineering (Embedded/VLSI/EV/CAD), Design &amp; Business, plus Finance &amp; Healthcare.</p>
           </div>
           <div class="feature-card">
             <div class="feature-icon"><i class="fas fa-flask"></i></div>
@@ -201,7 +235,7 @@
           </form>
 
           <form id="portal-register-form" class="hidden">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-grid-2">
               <div class="form-group">
                 <label class="form-label">Full Name *</label>
                 <input type="text" id="reg-name" class="form-input" placeholder="Aarav Kumar" required>
@@ -215,7 +249,7 @@
               <label class="form-label">Email *</label>
               <input type="email" id="reg-email" class="form-input" placeholder="you@vtu.ac.in" required>
             </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-grid-2">
               <div class="form-group">
                 <label class="form-label">Branch</label>
                 <input type="text" id="reg-branch" class="form-input" placeholder="Computer Science">
@@ -225,7 +259,7 @@
                 <input type="number" id="reg-semester" class="form-input" min="1" max="8" value="6">
               </div>
             </div>
-            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem;">
+            <div class="form-grid-2-1">
               <div class="form-group">
                 <label class="form-label">College</label>
                 <input type="text" id="reg-college" class="form-input" placeholder="VTU Affiliated College">
@@ -303,8 +337,10 @@
           </div>
 
           <div class="wizard-step active" id="wiz-step-1">
-            <h3 style="margin-bottom: 1rem;">Step 1: Academic Score &amp; Preferences</h3>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.15rem;">
+            <h3 style="margin-bottom: 0.45rem;">Step 1: Academic Score &amp; Career Track</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.9rem;">Pick a quick-start track for instant matching, or customize your scores &amp; skills</p>
+            <div id="wiz-track-presets" class="track-presets-grid"></div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
               <div class="form-group">
                 <label class="form-label">Current CGPA: <strong id="wiz-cgpa-val" style="color: var(--accent-color);">8.0</strong></label>
                 <div class="range-slider"><input type="range" id="wiz-cgpa" min="4.0" max="10.0" step="0.1" value="8.0"></div>
@@ -318,9 +354,9 @@
                 <select id="wiz-location" class="form-input">
                   <option value="Any">Any Location</option>
                   <option value="Bangalore">Bangalore</option>
-                  <option value="Hyderabad">Hyderabad</option>
-                  <option value="Pune">Pune</option>
+                  <option value="Mysuru">Mysuru</option>
                   <option value="Chennai">Chennai</option>
+                  <option value="Hyderabad">Hyderabad</option>
                   <option value="Remote">Remote</option>
                 </select>
               </div>
@@ -329,18 +365,19 @@
                 <input type="number" id="wiz-stipend" class="form-input" min="0" step="2000" value="0" placeholder="e.g. 15000">
               </div>
             </div>
-            <div style="display: flex; justify-content: flex-end; margin-top: 1rem;">
-              <button type="button" class="btn btn-primary" id="wiz-next-1">Next: Languages <i class="fas fa-arrow-right"></i></button>
+            <div class="wizard-nav-row" style="margin-top: 1rem;">
+              <button type="button" class="btn btn-glass" id="wiz-instant-btn" style="flex: 1;"><i class="fas fa-bolt"></i> Instant Match</button>
+              <button type="button" class="btn btn-primary" id="wiz-next-1" style="flex: 2;">Customize Languages &amp; Skills <i class="fas fa-arrow-right"></i></button>
             </div>
           </div>
 
           <div class="wizard-step" id="wiz-step-2">
             <h3 style="margin-bottom: 0.4rem;">Step 2: Programming &amp; Hardware Languages</h3>
-            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.9rem;">Select all programming, embedded, and HDL languages you know (30 options)</p>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.9rem;">Select all programming, embedded, and HDL languages you know (optional for non-coding tracks)</p>
             <div class="skill-grid" id="wiz-lang-grid"></div>
-            <div style="display: flex; justify-content: space-between; margin-top: 1.25rem;">
-              <button type="button" class="btn btn-glass" id="wiz-prev-2"><i class="fas fa-arrow-left"></i> Back</button>
-              <button type="button" class="btn btn-primary" id="wiz-next-2">Next: Technical Skills <i class="fas fa-arrow-right"></i></button>
+            <div class="wizard-nav-row">
+              <button type="button" class="btn btn-glass" id="wiz-prev-2" style="flex: 1;"><i class="fas fa-arrow-left"></i> Back</button>
+              <button type="button" class="btn btn-primary" id="wiz-next-2" style="flex: 2;">Next: Technical Skills <i class="fas fa-arrow-right"></i></button>
             </div>
           </div>
 
@@ -348,28 +385,27 @@
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
               <div>
                 <h3>Step 3: VTU Domain &amp; Technical Skills</h3>
-                <p style="color: var(--text-secondary); font-size: 0.9rem;">Browse across Software/AI, Cloud/Security, Core Engineering/IoT/VLSI, Design/Business, and Finance/Healthcare</p>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Browse by domain or search across all 5 VTU engineering &amp; business fields</p>
               </div>
-              <input type="text" id="wiz-skill-search" class="form-input" placeholder="Filter skills (e.g. VLSI, AutoCAD, RAG)..." style="max-width: 260px;">
+              <input type="text" id="wiz-skill-search" class="form-input" placeholder="Filter skills (e.g. VLSI, AutoCAD, RAG)..." style="max-width: 280px;">
             </div>
-            <div class="domain-tabs" id="wiz-domain-tabs"></div>
+            <div id="wiz-selected-tray" class="selected-skills-tray hidden" style="margin-top: 0.85rem;"></div>
+            <div class="domain-tabs-scroll" id="wiz-domain-tabs" style="margin-top: 0.75rem;"></div>
             <div id="wiz-tech-container"></div>
-            <div style="display: flex; justify-content: space-between; margin-top: 1.25rem;">
-              <button type="button" class="btn btn-glass" id="wiz-prev-3"><i class="fas fa-arrow-left"></i> Back</button>
-              <button type="button" class="btn btn-primary" id="wiz-next-3">Next: Soft Skills <i class="fas fa-arrow-right"></i></button>
+            <div class="wizard-nav-row">
+              <button type="button" class="btn btn-glass" id="wiz-prev-3" style="flex: 1;"><i class="fas fa-arrow-left"></i> Back</button>
+              <button type="button" class="btn btn-primary" id="wiz-next-3" style="flex: 2;">Next: Soft Skills <i class="fas fa-arrow-right"></i></button>
             </div>
           </div>
 
           <div class="wizard-step" id="wiz-step-4">
             <h3 style="margin-bottom: 0.4rem;">Step 4: Non-Technical &amp; Workplace Skills</h3>
-            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.9rem;">Select communication, leadership, and workplace-readiness traits (32 options)</p>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.9rem;">Select communication, leadership, and workplace-readiness traits (optional)</p>
             <div class="skill-grid" id="wiz-soft-grid"></div>
-            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.35rem;">
-              <button type="button" class="btn btn-glass" id="wiz-prev-4"><i class="fas fa-arrow-left"></i> Back</button>
-              <div style="display: flex; gap: 0.65rem;">
-                <button type="button" class="btn btn-outline" id="wiz-reset-btn"><i class="fas fa-redo"></i> Reset</button>
-                <button type="button" class="btn btn-primary" id="wiz-submit-btn"><i class="fas fa-magic"></i> Find Matching Internships</button>
-              </div>
+            <div class="wizard-nav-row">
+              <button type="button" class="btn btn-glass" id="wiz-prev-4" style="flex: 1;"><i class="fas fa-arrow-left"></i> Back</button>
+              <button type="button" class="btn btn-outline" id="wiz-reset-btn" style="flex: 1;"><i class="fas fa-redo"></i> Reset</button>
+              <button type="button" class="btn btn-primary" id="wiz-submit-btn" style="flex: 2;"><i class="fas fa-magic"></i> Find Matching Internships</button>
             </div>
           </div>
         </div>
@@ -438,12 +474,15 @@
             <h1 style="font-size: 2rem; font-weight: 800;">Interactive <span class="gradient-text">Learning Paths</span></h1>
             <p style="color: var(--text-secondary);">Step-by-step roadmaps with curated resources and automatic progress persistence</p>
           </div>
-          <select id="paths-difficulty" class="form-input" style="width: 190px;">
-            <option value="all">All Difficulties</option>
-            <option value="Beginner">Beginner</option>
-            <option value="Intermediate">Intermediate</option>
-            <option value="Advanced">Advanced</option>
-          </select>
+          <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+            <input type="text" id="paths-search" class="form-input" placeholder="Filter by skill..." style="width: 190px;">
+            <select id="paths-difficulty" class="form-input" style="width: 175px;">
+              <option value="all">All Difficulties</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
         </div>
         <div id="paths-grid" class="results-grid"></div>
       </div>

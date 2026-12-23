@@ -37,6 +37,7 @@ class TestAIEngines(unittest.TestCase):
         self.assertEqual(normalize_skill('CAD'), 'cad/design tools')
         self.assertEqual(normalize_skill('Zero Trust'), 'zero-trust security')
         self.assertEqual(normalize_skill('ERP'), 'supply chain & erp systems')
+        self.assertEqual(normalize_skill('Six Sigma'), 'operations management')
         self.assertEqual(parse_stipend_min('15,000 - 20,000'), 15000)
         self.assertEqual(parse_stipend_min('50k'), 50000)
 

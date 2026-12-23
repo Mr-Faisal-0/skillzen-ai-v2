@@ -26,31 +26,46 @@
     </div>
   </div>
 
-  <!-- Step 1: CGPA/SGPA -->
+  <!-- Step 1: CGPA/SGPA + Quick-Start Track Presets -->
   <div class="form-step" data-step="1">
     <div class="glass-card glass-card-lg">
-      <h2 class="text-center">Academic Performance</h2>
-      <p class="text-center" style="margin-bottom: 2rem;">Set your current VTU CGPA and SGPA</p>
+      <h2 class="text-center">Academic Profile &amp; Career Track</h2>
+      <p class="text-center" style="margin-bottom: 1.5rem;">Set your VTU CGPA or pick a quick-start track to match in seconds</p>
 
-      <div class="form-group">
-        <label class="form-label">CGPA (Cumulative Grade Point Average)</label>
-        <div class="range-slider">
-          <input type="range" id="cgpa-slider" min="0" max="10" step="0.1" value="7.5">
-          <span class="range-value" id="cgpa-value">7.5</span>
+      <div style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+          <label class="form-label" style="margin: 0;"><i class="fas fa-bolt" style="color: var(--accent-color);"></i> Quick-Start Career Tracks (Optional)</label>
+          <span style="font-size: 0.8rem; color: var(--text-muted);">Auto-fills sample skills you can customize</span>
+        </div>
+        <div id="track-presets-container" class="track-presets-grid"></div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">CGPA (Cumulative)</label>
+          <div class="range-slider">
+            <input type="range" id="cgpa-slider" min="0" max="10" step="0.1" value="8.0">
+            <span class="range-value" id="cgpa-value">8.0</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">SGPA (Latest Semester)</label>
+          <div class="range-slider">
+            <input type="range" id="sgpa-slider" min="0" max="10" step="0.1" value="8.0">
+            <span class="range-value" id="sgpa-value">8.0</span>
+          </div>
         </div>
       </div>
 
-      <div class="form-group">
-        <label class="form-label">SGPA (Latest Semester Grade Point Average)</label>
-        <div class="range-slider">
-          <input type="range" id="sgpa-slider" min="0" max="10" step="0.1" value="7.5">
-          <span class="range-value" id="sgpa-value">7.5</span>
-        </div>
+      <div class="wizard-nav-row" style="margin-top: 1.25rem;">
+        <button type="button" class="btn btn-glass" id="instant-match-btn" style="flex: 1;">
+          <i class="fas fa-bolt"></i> Instant Match
+        </button>
+        <button type="button" class="btn btn-primary" data-action="next" style="flex: 2;">
+          Customize Languages &amp; Skills <i class="fas fa-arrow-right"></i>
+        </button>
       </div>
-
-      <button type="button" class="btn btn-primary" data-action="next" style="width: 100%; margin-top: 1.5rem;">
-        Continue to Languages <i class="fas fa-arrow-right"></i>
-      </button>
     </div>
   </div>
 
@@ -58,16 +73,16 @@
   <div class="form-step hidden" data-step="2">
     <div class="glass-card glass-card-lg">
       <h2 class="text-center">Programming Languages</h2>
-      <p class="text-center">Choose the languages you are comfortable coding in</p>
+      <p class="text-center">Pick the coding or hardware languages you know (or continue for non-coding roles)</p>
 
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 1.25rem 0;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin: 1.15rem 0 0.75rem;">
         <input type="text" id="lang-search-input" class="form-input" style="max-width: 320px;" placeholder="Filter languages...">
         <span id="lang-selected-count" style="font-weight: 600; color: var(--accent-color);">0 selected</span>
       </div>
 
       <div id="languages-container" class="checkbox-grid"></div>
 
-      <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+      <div class="wizard-nav-row">
         <button type="button" class="btn btn-glass" data-action="prev" style="flex: 1;">
           <i class="fas fa-arrow-left"></i> Previous
         </button>
@@ -81,23 +96,25 @@
   <!-- Step 3: Technical & Soft Skills -->
   <div class="form-step hidden" data-step="3">
     <div class="glass-card glass-card-lg">
-      <h2 class="text-center">Your Technical & Soft Skills</h2>
-      <p class="text-center">Select frameworks, cloud tools, and interpersonal strengths</p>
+      <h2 class="text-center">Technical &amp; Soft Skills</h2>
+      <p class="text-center">Select your core frameworks, engineering tools, and strengths</p>
 
-      <div class="form-group" style="margin-top: 1.25rem;">
-        <input type="text" id="skill-search-input" class="form-input" placeholder="Search skills (e.g. React, Generative AI, Cybersecurity, Figma, CAD, Financial Modeling)...">
+      <div class="form-group" style="margin-top: 1.15rem;">
+        <input type="text" id="skill-search-input" class="form-input" placeholder="Search skills (e.g. React, GenAI, VLSI, AutoCAD, Figma, Financial Modeling)...">
       </div>
-      <div id="skill-domain-tabs" style="display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.25rem;"></div>
 
-      <div id="technical-skills-container" style="margin-bottom: 2.25rem;"></div>
+      <div id="selected-skills-tray" class="selected-skills-tray hidden"></div>
+      <div id="skill-domain-tabs" class="domain-tabs-scroll"></div>
+
+      <div id="technical-skills-container" style="margin-bottom: 1.75rem;"></div>
       <div id="non-technical-skills-container"></div>
 
-      <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+      <div class="wizard-nav-row">
         <button type="button" class="btn btn-glass" data-action="prev" style="flex: 1;">
           <i class="fas fa-arrow-left"></i> Previous
         </button>
         <button type="button" class="btn btn-primary" data-action="submit" style="flex: 2;">
-          <i class="fas fa-sparkles"></i> Get AI Recommendations
+          <i class="fas fa-sparkles"></i> Find Matching Internships
         </button>
       </div>
     </div>
@@ -122,6 +139,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{{ url_for('static', filename='js/charts.js', v='2.1') }}"></script>
-<script src="{{ url_for('static', filename='js/main.js', v='2.1') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js', v='2.2') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js', v='2.2') }}"></script>
 {% endblock %}

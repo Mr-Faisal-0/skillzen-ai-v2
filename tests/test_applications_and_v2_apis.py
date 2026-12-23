@@ -109,6 +109,17 @@ class TestApplicationsAndV2Apis(unittest.TestCase):
         self.assertIn('CAD/Design Tools', skills['technical_skills'])
         self.assertIn('HTML/CSS', skills['programming_languages'])
         self.assertIn('Stakeholder Management', skills['non_technical_skills'])
+        self.assertGreaterEqual(len(skills.get('track_presets', [])), 5)
+
+        # Malformed pagination values fall back safely without 500 error
+        bad_page_rec = self.client.post('/student/recommend', json={
+            'cgpa': 8.2,
+            'technical_skills': ['Python'],
+            'programming_languages': ['Python'],
+            'page': 'not-a-number',
+            'per_page': 'oops',
+        })
+        self.assertEqual(bad_page_rec.status_code, 200)
 
     def test_recommendation_application_and_admin_pipeline(self):
         # Register student

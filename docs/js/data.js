@@ -859,7 +859,7 @@ window.SKILLZEN_SEED = {
     ],
     "operations management": [
       "operations",
-      "Six Sigma",
+      "six sigma",
       "lean manufacturing"
     ],
     "business analytics": [
@@ -1392,11 +1392,12 @@ window.SKILLZEN_SEED = {
       "min_cgpa": 7.0,
       "min_sgpa": 7.0,
       "technical_skills": [
+        "Embedded Systems",
+        "IoT",
+        "EV Technology",
         "CAD/Design Tools",
         "Equipment Maintenance",
-        "Safety Compliance",
-        "Infrastructure as Code",
-        "Hardware Troubleshooting"
+        "Safety Compliance"
       ],
       "non_technical_skills": [
         "Safety & Compliance Mindset",
@@ -1406,6 +1407,7 @@ window.SKILLZEN_SEED = {
       "programming_languages": [
         "C++",
         "C",
+        "Embedded C",
         "Python",
         "MATLAB"
       ],
@@ -1416,6 +1418,86 @@ window.SKILLZEN_SEED = {
       "view_count": 0,
       "application_count": 0,
       "created_at": "2026-12-08T16:10:55.858773"
+    },
+    {
+      "id": 15,
+      "name": "Tata Elxsi",
+      "description": "Automotive embedded electronics, VLSI RTL design, AUTOSAR, and EV battery systems",
+      "location": "Bangalore, Karnataka",
+      "email": "campus@tataelxsi.example.com",
+      "phone": "+91-80-22979123",
+      "website": "https://www.tataelxsi.com",
+      "internyet_url": "https://vtu.internyet.in/companies",
+      "apply_url": "https://vtu.internyet.in/companies",
+      "min_cgpa": 7.0,
+      "min_sgpa": 7.0,
+      "technical_skills": [
+        "Embedded Systems",
+        "VLSI Design",
+        "Verilog & VHDL",
+        "IoT",
+        "AUTOSAR & CAN Bus",
+        "Microcontrollers",
+        "EV Technology"
+      ],
+      "non_technical_skills": [
+        "Problem Solving",
+        "Technical Writing",
+        "Teamwork"
+      ],
+      "programming_languages": [
+        "C",
+        "C++",
+        "Embedded C",
+        "Verilog",
+        "Python"
+      ],
+      "duration": "6 months",
+      "stipend_range": "25,000 - 35,000",
+      "is_active": true,
+      "vtu_approved": true,
+      "view_count": 0,
+      "application_count": 0,
+      "created_at": "2026-12-23T09:45:49.697266"
+    },
+    {
+      "id": 16,
+      "name": "L&T Technology Services",
+      "description": "Mechanical CAD/CAE simulation, robotics, smart manufacturing, and civil BIM engineering",
+      "location": "Mysuru / Bangalore, Karnataka",
+      "email": "interns@ltts.example.com",
+      "phone": "+91-821-2400100",
+      "website": "https://www.ltts.com",
+      "internyet_url": "https://vtu.internyet.in/companies",
+      "apply_url": "https://vtu.internyet.in/companies",
+      "min_cgpa": 6.5,
+      "min_sgpa": 6.5,
+      "technical_skills": [
+        "AutoCAD",
+        "SolidWorks",
+        "ANSYS",
+        "CAD/Design Tools",
+        "Robotics & ROS",
+        "IoT",
+        "Safety Compliance"
+      ],
+      "non_technical_skills": [
+        "Safety & Compliance Mindset",
+        "Attention to Detail",
+        "Teamwork"
+      ],
+      "programming_languages": [
+        "MATLAB",
+        "Python",
+        "C++"
+      ],
+      "duration": "6 months",
+      "stipend_range": "20,000 - 28,000",
+      "is_active": true,
+      "vtu_approved": true,
+      "view_count": 0,
+      "application_count": 0,
+      "created_at": "2026-12-23T09:45:49.697524"
     }
   ],
   "skillTrends": [
@@ -4388,6 +4470,197 @@ window.SKILLZEN_SEED = {
         ]
       },
       "skill_name": "Cloud Computing"
+    }
+  ],
+  "trackPresets": [
+    {
+      "id": "ai_data",
+      "label": "AI & Data Science",
+      "icon": "fas fa-brain",
+      "domain": "Software, AI & Data",
+      "cgpa": 8.2,
+      "sgpa": 8.4,
+      "programming_languages": [
+        "Python",
+        "SQL",
+        "JavaScript"
+      ],
+      "technical_skills": [
+        "Machine Learning",
+        "Generative AI",
+        "Prompt Engineering",
+        "Data Analysis",
+        "APIs",
+        "FastAPI"
+      ],
+      "non_technical_skills": [
+        "Problem Solving",
+        "Research",
+        "Analytical Skills",
+        "Communication"
+      ]
+    },
+    {
+      "id": "fullstack",
+      "label": "Full-Stack Software",
+      "icon": "fas fa-code",
+      "domain": "Software, AI & Data",
+      "cgpa": 7.8,
+      "sgpa": 8.0,
+      "programming_languages": [
+        "Java",
+        "Python",
+        "JavaScript",
+        "SQL"
+      ],
+      "technical_skills": [
+        "Web Development",
+        "React",
+        "Node.js",
+        "APIs",
+        "Spring Boot",
+        "SQL",
+        "Git"
+      ],
+      "non_technical_skills": [
+        "Communication",
+        "Teamwork",
+        "Problem Solving",
+        "Agile Mindset"
+      ]
+    },
+    {
+      "id": "cloud_cyber",
+      "label": "Cloud & Cybersecurity",
+      "icon": "fas fa-shield-alt",
+      "domain": "Cloud, Security & IT",
+      "cgpa": 7.8,
+      "sgpa": 8.0,
+      "programming_languages": [
+        "Python",
+        "Go",
+        "Shell Script",
+        "C++"
+      ],
+      "technical_skills": [
+        "Cloud Computing",
+        "AWS",
+        "Docker",
+        "Kubernetes",
+        "Cybersecurity",
+        "Threat Detection",
+        "Zero-Trust Security"
+      ],
+      "non_technical_skills": [
+        "Critical Thinking",
+        "Attention to Detail",
+        "Documentation"
+      ]
+    },
+    {
+      "id": "embedded_vlsi",
+      "label": "Embedded, VLSI & IoT",
+      "icon": "fas fa-microchip",
+      "domain": "Core Engineering, IoT & Hardware",
+      "cgpa": 7.6,
+      "sgpa": 7.8,
+      "programming_languages": [
+        "C",
+        "C++",
+        "Embedded C",
+        "Verilog",
+        "Python"
+      ],
+      "technical_skills": [
+        "Embedded Systems",
+        "IoT",
+        "VLSI Design",
+        "Verilog & VHDL",
+        "Microcontrollers",
+        "Arduino & ESP32"
+      ],
+      "non_technical_skills": [
+        "Problem Solving",
+        "Technical Writing",
+        "Teamwork"
+      ]
+    },
+    {
+      "id": "mech_ev",
+      "label": "Mechanical, CAD & EV",
+      "icon": "fas fa-cogs",
+      "domain": "Core Engineering, IoT & Hardware",
+      "cgpa": 7.5,
+      "sgpa": 7.6,
+      "programming_languages": [
+        "MATLAB",
+        "Python",
+        "C++"
+      ],
+      "technical_skills": [
+        "AutoCAD",
+        "SolidWorks",
+        "ANSYS",
+        "CAD/Design Tools",
+        "EV Technology",
+        "Safety Compliance"
+      ],
+      "non_technical_skills": [
+        "Safety & Compliance Mindset",
+        "Attention to Detail",
+        "Teamwork"
+      ]
+    },
+    {
+      "id": "design_product",
+      "label": "UI/UX & Product",
+      "icon": "fas fa-pen-nib",
+      "domain": "Design, Product & Business Tools",
+      "cgpa": 7.5,
+      "sgpa": 7.7,
+      "programming_languages": [
+        "HTML/CSS",
+        "JavaScript"
+      ],
+      "technical_skills": [
+        "UI/UX Design",
+        "Wireframing",
+        "Prototyping",
+        "Figma",
+        "Product Management",
+        "Agile/Scrum Tools"
+      ],
+      "non_technical_skills": [
+        "Creativity",
+        "Design Thinking",
+        "Communication",
+        "Cross-Functional Collaboration"
+      ]
+    },
+    {
+      "id": "finance_mba",
+      "label": "Finance, MBA & HealthTech",
+      "icon": "fas fa-chart-line",
+      "domain": "Industry-Specific Skills",
+      "cgpa": 7.6,
+      "sgpa": 7.8,
+      "programming_languages": [
+        "SQL",
+        "Python",
+        "VBA"
+      ],
+      "technical_skills": [
+        "Financial Modeling",
+        "Business Analytics",
+        "Spreadsheets",
+        "Supply Chain & ERP Systems",
+        "FinOps"
+      ],
+      "non_technical_skills": [
+        "Financial Acumen",
+        "Presentation Skills",
+        "Stakeholder Management"
+      ]
     }
   ]
 };

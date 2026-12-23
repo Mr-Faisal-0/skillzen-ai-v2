@@ -172,9 +172,12 @@
 
   const State = {
     wizStep: 1,
+    activeTrackId: null,
     activeDomain: 'All Domains',
+    expandedDomains: new Set(['Software, AI & Data']),
     skillSearch: '',
     resultsSearch: '',
+    pathsSearch: '',
     matcherPage: 1,
     matcherPerPage: 18,
     adminPage: 1,
@@ -240,6 +243,18 @@
     return parseInt(nums[0], 10) || 0;
   }
 
+  const SUBCAT_MAP = {};
+  const DOMAIN_MAP = {};
+  Object.entries(SEED.technicalCategories || {}).forEach(([domainName, subcats]) => {
+    Object.entries(subcats || {}).forEach(([subName, skills]) => {
+      (skills || []).forEach((sk) => {
+        const norm = normalizeSkill(sk);
+        SUBCAT_MAP[norm] = `${domainName}::${subName}`;
+        DOMAIN_MAP[norm] = domainName;
+      });
+    });
+  });
+
   function scoreCompanies(profile) {
     const companies = getCompanies();
     const cgpa = Number(profile.cgpa || 0);
@@ -251,6 +266,8 @@
     const userTech = new Set((profile.technical_skills || []).map(normalizeSkill));
     const userSoft = new Set((profile.non_technical_skills || []).map(normalizeSkill));
     const allUserTokens = new Set([...userLangs, ...userTech, ...userSoft]);
+    const userSubcats = new Set([...userTech].map((k) => SUBCAT_MAP[k]).filter(Boolean));
+    const userDomains = new Set([...userTech].map((k) => DOMAIN_MAP[k]).filter(Boolean));
 
     // Build corpus IDF across companies for semantic weighting
     const docFreq = {};
@@ -276,20 +293,32 @@
         const reqTech = c.technical_skills || [];
         const reqSoft = c.non_technical_skills || [];
 
-        const overlap = (reqList, userSet) => {
+        const overlap = (reqList, userSet, withDomainPartial = false) => {
           const matched = [];
           const missing = [];
+          let earned = 0;
           reqList.forEach((item) => {
-            if (userSet.has(normalizeSkill(item))) matched.push(item);
-            else missing.push(item);
+            const norm = normalizeSkill(item);
+            if (userSet.has(norm)) {
+              matched.push(item);
+              earned += 1.0;
+            } else {
+              missing.push(item);
+              if (withDomainPartial) {
+                if (SUBCAT_MAP[norm] && userSubcats.has(SUBCAT_MAP[norm])) earned += 0.4;
+                else if (DOMAIN_MAP[norm] && userDomains.has(DOMAIN_MAP[norm])) earned += 0.22;
+              }
+            }
           });
-          const pct = reqList.length ? (matched.length / reqList.length) * 100 : 100;
+          const pct = reqList.length ? Math.min(100, (earned / reqList.length) * 100) : 100;
           return { matched, missing, pct };
         };
 
-        const techRes = overlap(reqTech, userTech);
-        const langRes = overlap(reqLangs, userLangs);
-        const softRes = overlap(reqSoft, userSoft);
+        const techRes = overlap(reqTech, userTech, true);
+        const langRes = overlap(reqLangs, userLangs, false);
+        const softRes = overlap(reqSoft, userSoft, false);
+        const effSoftPct =
+          userSoft.size === 0 ? 75 : Math.max(softRes.pct, Math.min(100, 55 + softRes.pct * 0.45));
 
         const reqAll = [...reqLangs, ...reqTech, ...reqSoft].map(normalizeSkill);
         let idfNum = 0;
@@ -298,33 +327,30 @@
           const w = Math.log((N + 1) / ((docFreq[tok] || 0) + 1)) + 1;
           idfDen += w;
           if (allUserTokens.has(tok)) idfNum += w;
+          else if (SUBCAT_MAP[tok] && userSubcats.has(SUBCAT_MAP[tok])) idfNum += w * 0.35;
         });
-        const semanticPct = idfDen > 0 ? (idfNum / idfDen) * 100 : 0;
+        const rawCos = idfDen > 0 ? Math.min(1, idfNum / idfDen) : 0;
+        const semanticPct = rawCos > 0 ? Math.min(100, Math.pow(rawCos, 0.58) * 100) : 0;
 
         const eligible = cgpa >= Number(c.min_cgpa || 0) && sgpa >= Number(c.min_sgpa || 0);
-        const academicPct = eligible
-          ? Math.min(100, 72 + Math.max(0, cgpa - Number(c.min_cgpa || 0)) * 12)
-          : Math.max(20, (cgpa / Math.max(Number(c.min_cgpa || 1), 1)) * 60);
+        const academicPct = Math.min(100, Math.max(0, (cgpa / 10) * 100));
 
-        const rawOverall =
-          techRes.pct * 0.36 +
-          semanticPct * 0.28 +
-          langRes.pct * 0.16 +
-          softRes.pct * 0.1 +
-          academicPct * 0.1;
+        const calibratedTrad =
+          academicPct * 0.25 + techRes.pct * 0.45 + langRes.pct * 0.2 + effSoftPct * 0.1;
 
-        const overall = Math.round((eligible ? rawOverall : rawOverall * 0.65) * 10) / 10;
+        const rawOverall = semanticPct * 0.35 + calibratedTrad * 0.65;
+        const overall = Math.round((eligible ? rawOverall : rawOverall * 0.8) * 10) / 10;
 
         return {
           company: c,
           eligible,
-          overall_score: Math.min(99, overall),
+          overall_score: Math.min(99.5, overall),
           scores: {
-            overall: Math.min(99, overall),
+            overall: Math.min(99.5, overall),
             technical: Math.round(techRes.pct),
             semantic: Math.round(semanticPct),
             languages: Math.round(langRes.pct),
-            soft: Math.round(softRes.pct),
+            soft: Math.round(effSoftPct),
             academic: Math.round(academicPct),
           },
           matched: [...techRes.matched, ...langRes.matched, ...softRes.matched],
@@ -341,32 +367,43 @@
     const pill = document.getElementById('nav-auth-pill');
     const logoutBtn = document.getElementById('nav-logout-btn');
     const adminLink = document.getElementById('nav-admin-link');
+    const appsLink = document.getElementById('nav-apps-link');
+    const profileLink = document.getElementById('nav-profile-link');
 
     if (sess.role === 'admin') {
       adminLink.classList.remove('hidden');
+      appsLink?.classList.add('hidden');
+      profileLink?.classList.add('hidden');
       pill.href = '#admin';
       pill.dataset.route = 'admin';
-      pill.innerHTML = '<span class="nav-user-dot"></span><span>Admin</span>';
+      pill.innerHTML = '<span class="nav-user-dot"></span><span class="nav-user-name">Admin</span>';
       logoutBtn.classList.remove('hidden');
     } else if (sess.role === 'student') {
       adminLink.classList.add('hidden');
+      appsLink?.classList.remove('hidden');
+      profileLink?.classList.remove('hidden');
       const stu = getActiveStudent();
       const first = (stu && stu.full_name ? stu.full_name : 'Student').split(' ')[0];
       pill.href = '#student-dashboard';
       pill.dataset.route = 'student-dashboard';
-      pill.innerHTML = `<span class="nav-user-dot"></span><span>${escapeHtml(first)}</span>`;
+      pill.innerHTML = `<span class="nav-user-dot"></span><span class="nav-user-name">${escapeHtml(first)}</span>`;
       logoutBtn.classList.remove('hidden');
     } else {
       adminLink.classList.add('hidden');
+      appsLink?.classList.add('hidden');
+      profileLink?.classList.add('hidden');
       pill.href = '#login';
       pill.dataset.route = 'login';
-      pill.innerHTML = '<i class="fas fa-sign-in-alt"></i><span>Log in</span>';
+      pill.innerHTML = '<i class="fas fa-sign-in-alt"></i><span class="nav-user-name">Log in</span>';
       logoutBtn.classList.add('hidden');
     }
   }
 
-  function navigateTo(route) {
-    const clean = (route || 'home').replace(/^#/, '') || 'home';
+  function navigateTo(rawHash) {
+    const raw = String(rawHash || 'home').replace(/^#/, '');
+    const [routePart, queryPart] = raw.split('?');
+    const clean = routePart || 'home';
+    const routeParams = new URLSearchParams(queryPart || '');
     const sess = getSession();
 
     if (clean === 'admin' && sess.role !== 'admin') {
@@ -387,10 +424,13 @@
 
     if (clean === 'home') renderHomeStats();
     if (clean === 'student-dashboard') renderStudentDashboard();
-    if (clean === 'student') initWizard();
+    if (clean === 'student') initWizard(routeParams);
     if (clean === 'dashboard') renderPlatformAnalytics();
     if (clean === 'skill-trends') renderSkillTrends();
-    if (clean === 'learning-paths') renderLearningPaths();
+    if (clean === 'learning-paths') {
+      if (routeParams.get('skill')) State.pathsSearch = routeParams.get('skill');
+      renderLearningPaths();
+    }
     if (clean === 'applications') renderApplications();
     if (clean === 'profile') renderProfile();
     if (clean === 'admin') renderAdminConsole();
@@ -404,10 +444,29 @@
         0
       );
     const domainCount = Object.keys(SEED.technicalCategories || {}).length;
+    const compEl = document.getElementById('home-companies-count');
+    if (compEl) compEl.textContent = `${getCompanies().length}+`;
     document.getElementById('home-skills-count').textContent = `${catCount}+`;
     document.getElementById('home-paths-count').textContent = `${(SEED.learningPaths || []).length}`;
     const domEl = document.getElementById('home-domains-count');
     if (domEl && domainCount > 0) domEl.textContent = `${domainCount}`;
+
+    const tracksHost = document.getElementById('home-quick-tracks');
+    if (tracksHost && Array.isArray(SEED.trackPresets)) {
+      tracksHost.innerHTML = SEED.trackPresets
+        .map(
+          (t) => `<button type="button" class="quick-track-pill" data-home-track="${escapeHtml(t.id)}">
+            <i class="${escapeHtml(t.icon || 'fas fa-sparkles')}"></i> ${escapeHtml(t.label)}
+          </button>`
+        )
+        .join('');
+      tracksHost.querySelectorAll('[data-home-track]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const trackId = btn.dataset.homeTrack;
+          window.location.hash = `#student?track=${encodeURIComponent(trackId)}&auto=1`;
+        });
+      });
+    }
   }
 
   function setWizardStep(step) {
@@ -443,7 +502,56 @@
     });
   }
 
+  function renderSelectedTray() {
+    const tray = document.getElementById('wiz-selected-tray');
+    if (!tray) return;
+    const items = [
+      ...Array.from(State.selectedLangs).map((s) => ({ type: 'lang', name: s })),
+      ...Array.from(State.selectedTech).map((s) => ({ type: 'tech', name: s })),
+      ...Array.from(State.selectedSoft).map((s) => ({ type: 'soft', name: s })),
+    ];
+    if (!items.length) {
+      tray.classList.add('hidden');
+      tray.innerHTML = '';
+      return;
+    }
+    tray.classList.remove('hidden');
+    tray.innerHTML = `
+      <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); margin-right: 0.25rem;">
+        Selected (${items.length}):
+      </span>
+      ${items
+        .map(
+          (item) => `<button type="button" class="selected-pill" data-wiz-rm-type="${item.type}" data-wiz-rm-name="${escapeHtml(item.name)}">
+            ${escapeHtml(item.name)} <i class="fas fa-times" style="font-size: 0.68rem;"></i>
+          </button>`
+        )
+        .join('')}
+      <button type="button" class="btn btn-glass btn-sm" id="wiz-tray-clear" style="padding: 0.2rem 0.55rem; font-size: 0.76rem; margin-left: auto;">Clear</button>
+    `;
+    tray.querySelectorAll('[data-wiz-rm-name]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const { wizRmType, wizRmName } = btn.dataset;
+        if (wizRmType === 'lang') State.selectedLangs.delete(wizRmName);
+        else if (wizRmType === 'tech') State.selectedTech.delete(wizRmName);
+        else State.selectedSoft.delete(wizRmName);
+        renderChipGrid('wiz-lang-grid', SEED.programmingLanguages || [], State.selectedLangs, 'lang');
+        renderTechnicalDomains();
+        renderChipGrid('wiz-soft-grid', SEED.nonTechnicalSkills || [], State.selectedSoft, 'soft');
+      });
+    });
+    document.getElementById('wiz-tray-clear')?.addEventListener('click', () => {
+      State.selectedLangs.clear();
+      State.selectedTech.clear();
+      State.selectedSoft.clear();
+      renderChipGrid('wiz-lang-grid', SEED.programmingLanguages || [], State.selectedLangs, 'lang');
+      renderTechnicalDomains();
+      renderChipGrid('wiz-soft-grid', SEED.nonTechnicalSkills || [], State.selectedSoft, 'soft');
+    });
+  }
+
   function renderTechnicalDomains() {
+    renderSelectedTray();
     const cats = SEED.technicalCategories || {};
     const domainNames = ['All Domains', ...Object.keys(cats)];
     const tabsBox = document.getElementById('wiz-domain-tabs');
@@ -457,6 +565,7 @@
     tabsBox.querySelectorAll('.domain-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         State.activeDomain = btn.dataset.domain;
+        if (State.activeDomain !== 'All Domains') State.expandedDomains.add(State.activeDomain);
         renderTechnicalDomains();
       });
     });
@@ -465,42 +574,132 @@
     const q = State.skillSearch.trim().toLowerCase();
     const visibleDomains = State.activeDomain === 'All Domains' ? Object.keys(cats) : [State.activeDomain];
 
-    let html = '';
+    container.innerHTML = '';
     let idx = 0;
+    let totalCount = 0;
+
     visibleDomains.forEach((dName) => {
       const subs = cats[dName] || {};
+      const matchingSubs = [];
+      let pickedInDomain = 0;
+      let countInDomain = 0;
+
       Object.entries(subs).forEach(([subName, skills]) => {
+        skills.forEach((s) => {
+          if (State.selectedTech.has(s)) pickedInDomain += 1;
+        });
         const filtered = skills.filter((s) => !q || s.toLowerCase().includes(q) || subName.toLowerCase().includes(q));
-        if (!filtered.length) return;
-        html += `<div class="subdomain-block">
-          <div class="subdomain-title">${escapeHtml(dName)} • ${escapeHtml(subName)}</div>
-          <div class="skill-grid">
-            ${filtered
-              .map((skill) => {
-                const id = `tech-opt-${idx++}`;
-                const checked = State.selectedTech.has(skill) ? 'checked' : '';
-                return `<div class="skill-chip">
-                  <input type="checkbox" id="${id}" value="${escapeHtml(skill)}" ${checked}>
-                  <label class="skill-label" for="${id}">${escapeHtml(skill)}</label>
-                </div>`;
-              })
-              .join('')}
-          </div>
-        </div>`;
+        if (filtered.length) {
+          matchingSubs.push([subName, filtered]);
+          countInDomain += filtered.length;
+        }
       });
+
+      if (!matchingSubs.length) return;
+      totalCount += countInDomain;
+      const isExpanded = Boolean(q) || State.activeDomain !== 'All Domains' || State.expandedDomains.has(dName);
+
+      const box = document.createElement('div');
+      box.className = 'domain-card-box';
+
+      const hdr = document.createElement('button');
+      hdr.type = 'button';
+      hdr.className = 'domain-card-header';
+      hdr.innerHTML = `
+        <span>${escapeHtml(dName)}</span>
+        <span style="display:inline-flex; align-items:center; gap:0.5rem; font-size:0.8rem; color:var(--text-secondary);">
+          ${pickedInDomain > 0 ? `<span class="skill-badge matched" style="padding:0.15rem 0.55rem;">${pickedInDomain} picked</span>` : `${countInDomain} skills`}
+          <i class="fas fa-chevron-${isExpanded ? 'up' : 'down'}"></i>
+        </span>
+      `;
+      hdr.addEventListener('click', () => {
+        if (State.expandedDomains.has(dName)) State.expandedDomains.delete(dName);
+        else State.expandedDomains.add(dName);
+        renderTechnicalDomains();
+      });
+      box.appendChild(hdr);
+
+      if (isExpanded) {
+        const body = document.createElement('div');
+        body.style.marginTop = '0.8rem';
+        matchingSubs.forEach(([subName, filtered]) => {
+          body.insertAdjacentHTML(
+            'beforeend',
+            `<div class="subdomain-block">
+              <div class="subdomain-title">${escapeHtml(subName)}</div>
+              <div class="skill-grid">
+                ${filtered
+                  .map((skill) => {
+                    const id = `tech-opt-${idx++}`;
+                    const checked = State.selectedTech.has(skill) ? 'checked' : '';
+                    return `<div class="skill-chip">
+                      <input type="checkbox" id="${id}" value="${escapeHtml(skill)}" ${checked}>
+                      <label class="skill-label" for="${id}">${escapeHtml(skill)}</label>
+                    </div>`;
+                  })
+                  .join('')}
+              </div>
+            </div>`
+          );
+        });
+        body.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            if (cb.checked) State.selectedTech.add(cb.value);
+            else State.selectedTech.delete(cb.value);
+            renderSelectedTray();
+          });
+        });
+        box.appendChild(body);
+      }
+
+      container.appendChild(box);
     });
 
-    container.innerHTML = html || '<p style="color: var(--text-muted);">No matching skills found.</p>';
-    container.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-      cb.addEventListener('change', () => {
-        if (cb.checked) State.selectedTech.add(cb.value);
-        else State.selectedTech.delete(cb.value);
-      });
+    if (!totalCount) {
+      container.innerHTML = '<p style="color: var(--text-muted);">No matching skills found.</p>';
+    }
+  }
+
+  function renderWizardTrackPresets() {
+    const box = document.getElementById('wiz-track-presets');
+    const presets = SEED.trackPresets || [];
+    if (!box || !presets.length) return;
+    box.innerHTML = presets
+      .map(
+        (p) => `<button type="button" class="track-preset-btn ${State.activeTrackId === p.id ? 'active' : ''}" data-wiz-track="${escapeHtml(p.id)}">
+          <i class="${escapeHtml(p.icon || 'fas fa-sparkles')}"></i>
+          <span>${escapeHtml(p.label)}</span>
+        </button>`
+      )
+      .join('');
+    box.querySelectorAll('[data-wiz-track]').forEach((btn) => {
+      btn.addEventListener('click', () => applyPortalTrackPreset(btn.dataset.wizTrack, true));
     });
   }
 
+  function applyPortalTrackPreset(trackId, notify = true) {
+    const preset = (SEED.trackPresets || []).find((p) => p.id === trackId);
+    if (!preset) return;
+    State.activeTrackId = trackId;
+    document.getElementById('wiz-cgpa').value = preset.cgpa || 8.0;
+    document.getElementById('wiz-cgpa-val').textContent = Number(preset.cgpa || 8.0).toFixed(1);
+    document.getElementById('wiz-sgpa').value = preset.sgpa || preset.cgpa || 8.0;
+    document.getElementById('wiz-sgpa-val').textContent = Number(preset.sgpa || preset.cgpa || 8.0).toFixed(1);
+    State.selectedLangs = new Set(preset.programming_languages || []);
+    State.selectedTech = new Set(preset.technical_skills || []);
+    State.selectedSoft = new Set(preset.non_technical_skills || []);
+    if (preset.domain) State.expandedDomains = new Set([preset.domain]);
+    renderWizardTrackPresets();
+    renderChipGrid('wiz-lang-grid', SEED.programmingLanguages || [], State.selectedLangs, 'lang');
+    renderTechnicalDomains();
+    renderChipGrid('wiz-soft-grid', SEED.nonTechnicalSkills || [], State.selectedSoft, 'soft');
+    if (notify) {
+      window.SkillZenUI.toast(`${preset.label} track loaded — click Instant Match or customize!`, 'success');
+    }
+  }
+
   let wizInitialized = false;
-  function initWizard() {
+  function initWizard(routeParams = null) {
     if (!wizInitialized) {
       wizInitialized = true;
       const stu = getActiveStudent();
@@ -519,6 +718,12 @@
         document.getElementById('wiz-sgpa-val').textContent = Number(e.target.value).toFixed(1);
       });
 
+      document.getElementById('wiz-instant-btn')?.addEventListener('click', () => {
+        if (State.selectedTech.size === 0 && State.selectedLangs.size === 0 && (SEED.trackPresets || []).length) {
+          applyPortalTrackPreset(SEED.trackPresets[0].id, false);
+        }
+        runMatcher();
+      });
       document.getElementById('wiz-next-1').addEventListener('click', () => setWizardStep(2));
       document.getElementById('wiz-prev-2').addEventListener('click', () => setWizardStep(1));
       document.getElementById('wiz-next-2').addEventListener('click', () => setWizardStep(3));
@@ -532,6 +737,7 @@
       });
 
       document.getElementById('wiz-reset-btn').addEventListener('click', () => {
+        State.activeTrackId = null;
         State.selectedLangs.clear();
         State.selectedTech.clear();
         State.selectedSoft.clear();
@@ -544,6 +750,7 @@
         document.getElementById('wiz-location').value = 'Any';
         document.getElementById('wiz-stipend').value = 0;
         document.getElementById('wiz-results-section').classList.add('hidden');
+        renderWizardTrackPresets();
         renderChipGrid('wiz-lang-grid', SEED.programmingLanguages || [], State.selectedLangs, 'lang');
         renderTechnicalDomains();
         renderChipGrid('wiz-soft-grid', SEED.nonTechnicalSkills || [], State.selectedSoft, 'soft');
@@ -563,14 +770,26 @@
       document.getElementById('open-simulator-btn').addEventListener('click', openWhatIfSimulator);
     }
 
+    renderWizardTrackPresets();
     document.getElementById('wiz-cgpa-val').textContent = Number(document.getElementById('wiz-cgpa').value).toFixed(1);
     document.getElementById('wiz-sgpa-val').textContent = Number(document.getElementById('wiz-sgpa').value).toFixed(1);
     renderChipGrid('wiz-lang-grid', SEED.programmingLanguages || [], State.selectedLangs, 'lang');
     renderTechnicalDomains();
     renderChipGrid('wiz-soft-grid', SEED.nonTechnicalSkills || [], State.selectedSoft, 'soft');
+
+    if (routeParams && routeParams.get('track')) {
+      applyPortalTrackPreset(routeParams.get('track'), false);
+      if (routeParams.get('auto') === '1') {
+        runMatcher();
+      }
+    }
   }
 
   function runMatcher() {
+    if (State.selectedTech.size === 0 && State.selectedLangs.size === 0) {
+      window.SkillZenUI.toast('Select at least one skill or programming language', 'error');
+      return;
+    }
     const profile = {
       cgpa: Number(document.getElementById('wiz-cgpa').value),
       sgpa: Number(document.getElementById('wiz-sgpa').value),
@@ -596,7 +815,7 @@
       c.apply_url || c.internyet_url || (c.vtu_approved !== false ? 'https://vtu.internyet.in/companies' : c.website)
     );
     const matchedHtml = rec.matched.slice(0, 6).map((s) => `<span class="gap-pill gap-ok"><i class="fas fa-check"></i> ${escapeHtml(s)}</span>`).join('');
-    const missingHtml = rec.missing.slice(0, 4).map((s) => `<span class="gap-pill gap-miss"><i class="fas fa-plus"></i> ${escapeHtml(s)}</span>`).join('');
+    const missingHtml = rec.missing.slice(0, 4).map((s) => `<a href="#learning-paths?skill=${encodeURIComponent(s)}" class="gap-pill gap-miss" style="text-decoration:none;"><i class="fas fa-plus"></i> ${escapeHtml(s)}</a>`).join('');
 
     return `<div class="company-card">
       <div class="company-header">
@@ -746,6 +965,7 @@
   }
 
   function openScoreRadarModal(rec) {
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#4f46e5';
     openModal(`
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
         <h3>${escapeHtml(rec.company.name)} • Compatibility Breakdown</h3>
@@ -759,9 +979,9 @@
         {
           label: `${rec.company.name} (${rec.overall_score}%)`,
           data: [rec.scores.technical, rec.scores.semantic, rec.scores.languages, rec.scores.soft, rec.scores.academic],
-          backgroundColor: 'rgba(167, 139, 250, 0.28)',
-          borderColor: '#a78bfa',
-          pointBackgroundColor: '#e28fa0',
+          backgroundColor: 'rgba(79, 70, 229, 0.2)',
+          borderColor: accent,
+          pointBackgroundColor: accent,
         },
       ],
     });
@@ -960,10 +1180,10 @@
 
     document.getElementById('trends-grid').innerHTML = filtered
       .map(
-        (t) => `<div class="glass-card">
+        (t) => `<div class="glass-card" style="cursor:pointer;" data-trend-name="${escapeHtml(t.name)}">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
             <strong style="font-size:1.05rem;">${escapeHtml(t.name)}</strong>
-            <span class="skill-badge">${escapeHtml(t.status || t.trend || 'Rising')}</span>
+            <span class="skill-badge matched">${escapeHtml(t.status || t.trend || 'Rising')}</span>
           </div>
           <p style="color:var(--text-secondary); font-size:0.86rem; margin-bottom:0.7rem;">${escapeHtml(t.category || 'Technical')} • ${escapeHtml(t.difficulty || 'Intermediate')}</p>
           <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--text-muted);">
@@ -973,32 +1193,88 @@
         </div>`
       )
       .join('');
+
+    document.querySelectorAll('#trends-grid [data-trend-name]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const skill = trends.find((x) => x.name === card.dataset.trendName);
+        if (!skill) return;
+        openModal(`
+          <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:1rem;">
+            <div>
+              <h3>${escapeHtml(skill.name)}</h3>
+              <span class="skill-badge matched">${escapeHtml(skill.status || skill.trend || 'rising')}</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-glass" data-close-modal><i class="fas fa-times"></i></button>
+          </div>
+          <p style="margin-bottom:1rem;">${escapeHtml(skill.description || 'In-demand skill tracked across VTU internship partners.')}</p>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.75rem; margin-bottom:1.25rem;">
+            <div class="stat-card" style="padding:0.85rem;"><div class="stat-value" style="font-size:1.45rem;">${skill.demand || skill.demand_count || 0}</div><div class="stat-label">Demand</div></div>
+            <div class="stat-card" style="padding:0.85rem;"><div class="stat-value" style="font-size:1.45rem;">+${skill.growth || skill.growth_rate || 18}%</div><div class="stat-label">Growth</div></div>
+            <div class="stat-card" style="padding:0.85rem;"><div class="stat-value" style="font-size:1.15rem; text-transform:capitalize;">${escapeHtml(skill.difficulty || 'medium')}</div><div class="stat-label">Difficulty</div></div>
+          </div>
+          <div style="text-align:center;">
+            <a href="#learning-paths?skill=${encodeURIComponent(skill.name)}" class="btn btn-primary" data-close-modal>
+              <i class="fas fa-graduation-cap"></i> Explore Learning Path
+            </a>
+          </div>
+        `);
+      });
+    });
   }
 
   let pathsInit = false;
   function renderLearningPaths() {
+    const searchEl = document.getElementById('paths-search');
+    const diffEl = document.getElementById('paths-difficulty');
     if (!pathsInit) {
       pathsInit = true;
-      document.getElementById('paths-difficulty').addEventListener('change', renderLearningPaths);
+      diffEl?.addEventListener('change', renderLearningPaths);
+      searchEl?.addEventListener('input', (e) => {
+        State.pathsSearch = e.target.value;
+        renderLearningPaths();
+      });
     }
-    const diff = document.getElementById('paths-difficulty').value;
+    if (searchEl && searchEl.value !== (State.pathsSearch || '')) {
+      searchEl.value = State.pathsSearch || '';
+    }
+    const diff = (diffEl?.value || 'all').toLowerCase();
+    const q = (State.pathsSearch || '').trim().toLowerCase();
     const progress = readStorage(STORAGE_KEYS.progress, {});
-    const paths = (SEED.learningPaths || []).filter((p) => diff === 'all' || p.difficulty === diff);
+    const paths = (SEED.learningPaths || []).filter(
+      (p) =>
+        (diff === 'all' || String(p.difficulty || '').toLowerCase() === diff) &&
+        (!q || String(p.skill_name || '').toLowerCase().includes(q))
+    );
 
-    document.getElementById('paths-grid').innerHTML = paths
+    const grid = document.getElementById('paths-grid');
+    if (!paths.length) {
+      grid.innerHTML = `<div class="glass-card text-center" style="grid-column: 1 / -1;">
+        <h3>No learning paths matched "${escapeHtml(State.pathsSearch)}"</h3>
+        <button type="button" class="btn btn-primary btn-sm" id="paths-reset-filter">Show All Roadmaps</button>
+      </div>`;
+      document.getElementById('paths-reset-filter')?.addEventListener('click', () => {
+        State.pathsSearch = '';
+        if (diffEl) diffEl.value = 'all';
+        renderLearningPaths();
+      });
+      return;
+    }
+
+    grid.innerHTML = paths
       .map((p) => {
         const doneSteps = new Set(progress[p.id] || []);
         const steps = p.learning_steps || [];
         const pct = steps.length ? Math.round((doneSteps.size / steps.length) * 100) : 0;
+        const courses = p.resources?.courses || [];
         return `<div class="glass-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
             <h3>${escapeHtml(p.skill_name)}</h3>
             <span class="match-ring" style="font-size:0.85rem;">${pct}%</span>
           </div>
-          <p style="color:var(--text-secondary); font-size:0.86rem; margin-bottom:0.75rem;">
+          <p style="color:var(--text-secondary); font-size:0.86rem; margin-bottom:0.75rem; text-transform:capitalize;">
             ${escapeHtml(p.difficulty)} • ${escapeHtml(p.estimated_time || '4-6 weeks')}
           </p>
-          <div style="display:flex; flex-direction:column; gap:0.4rem;">
+          <div style="display:flex; flex-direction:column; gap:0.4rem; margin-bottom:0.85rem;">
             ${steps
               .map(
                 (step, i) => `<label style="display:flex; align-items:center; gap:0.5rem; font-size:0.87rem; cursor:pointer;">
@@ -1008,6 +1284,15 @@
               )
               .join('')}
           </div>
+          ${courses.length ? `<div style="font-size:0.8rem; border-top:1px solid var(--glass-border); padding-top:0.65rem;">
+            <strong>Top Resource:</strong>
+            <a href="${safeUrl(courses[0].url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-color);">${escapeHtml(courses[0].name)}</a>
+          </div>` : ''}
+          ${pct >= 100 ? `<div style="margin-top:0.75rem;">
+            <button type="button" class="btn btn-primary btn-sm" data-add-path-skill="${escapeHtml(p.skill_name)}">
+              <i class="fas fa-user-plus"></i> Add to My Profile
+            </button>
+          </div>` : ''}
         </div>`;
       })
       .join('');
@@ -1023,6 +1308,23 @@
         map[pid] = Array.from(arr);
         writeStorage(STORAGE_KEYS.progress, map);
         renderLearningPaths();
+      });
+    });
+
+    document.querySelectorAll('[data-add-path-skill]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const skill = btn.dataset.addPathSkill;
+        State.selectedTech.add(skill);
+        const students = getStudents();
+        const stu = getActiveStudent();
+        if (stu) {
+          const nextTech = Array.from(new Set([...(stu.technical_skills || []), skill]));
+          writeStorage(
+            STORAGE_KEYS.students,
+            students.map((s) => (s.user_id === stu.user_id ? Object.assign({}, s, { technical_skills: nextTech }) : s))
+          );
+        }
+        window.SkillZenUI.toast(`${skill} added to your skill profile!`, 'success');
       });
     });
   }
@@ -1397,7 +1699,7 @@
       </div>
       <form id="admin-company-form">
         <div class="form-group"><label class="form-label">Company Name *</label><input id="ac-name" class="form-input" value="${escapeHtml(existing?.name || '')}" required></div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+        <div class="form-grid-2">
           <div class="form-group"><label class="form-label">Location *</label><input id="ac-loc" class="form-input" value="${escapeHtml(existing?.location || 'Bangalore, Karnataka')}" required></div>
           <div class="form-group"><label class="form-label">Min CGPA *</label><input id="ac-cgpa" type="number" step="0.1" min="0" max="10" class="form-input" value="${existing?.min_cgpa ?? 7.0}" required></div>
         </div>

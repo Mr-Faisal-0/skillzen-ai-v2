@@ -17,6 +17,7 @@ from werkzeug.utils import secure_filename
 
 from app import db
 from app.ai_engine import (
+    CAREER_TRACK_PRESETS,
     NON_TECHNICAL_SKILLS_CATALOG,
     PROGRAMMING_LANGUAGES_CATALOG,
     TECHNICAL_SKILL_CATEGORIES,
@@ -120,9 +121,17 @@ def _student_login_required(fn):
 def _paginate_items(items, page=1, per_page=24):
     """Slice a list deterministically and return pagination metadata."""
     total_items = len(items)
-    per_page = max(1, min(int(per_page), 200))
+    try:
+        per_page = int(per_page)
+    except (TypeError, ValueError):
+        per_page = 24
+    try:
+        page = int(page)
+    except (TypeError, ValueError):
+        page = 1
+    per_page = max(1, min(per_page, 200))
     total_pages = max(1, (total_items + per_page - 1) // per_page)
-    page = max(1, min(int(page), total_pages))
+    page = max(1, min(page, total_pages))
     start = (page - 1) * per_page
     end = start + per_page
     return items[start:end], {
@@ -657,12 +666,13 @@ def get_recommendations():
 
 @student_bp.route('/skills/all', methods=['GET'])
 def get_all_skills():
-    """Get categorized technical skills, soft skills, and programming languages."""
+    """Get categorized technical skills, soft skills, programming languages, and quick-start tracks."""
     return jsonify({
         'technical_skills': TECHNICAL_SKILLS_CATALOG,
         'technical_categories': TECHNICAL_SKILL_CATEGORIES,
         'non_technical_skills': NON_TECHNICAL_SKILLS_CATALOG,
         'programming_languages': PROGRAMMING_LANGUAGES_CATALOG,
+        'track_presets': CAREER_TRACK_PRESETS,
     }), 200
 
 
@@ -821,7 +831,12 @@ def update_profile(user_id):
             profile.email = new_email
 
         if 'usn' in data:
-            profile.usn = (data['usn'] or '').strip().upper() or None
+            new_usn = (data['usn'] or '').strip().upper() or None
+            if new_usn:
+                existing_usn = StudentProfileExtended.query.filter_by(usn=new_usn).first()
+                if existing_usn and existing_usn.user_id != user_id:
+                    return jsonify({'error': 'USN already registered to another account'}), 409
+            profile.usn = new_usn
 
         if 'semester' in data:
             profile.semester = int(data['semester']) if data['semester'] else None

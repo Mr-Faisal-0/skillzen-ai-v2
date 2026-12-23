@@ -261,7 +261,7 @@ SKILL_SYNONYMS = {
     'financial modeling': ['valuation', 'dcf', 'financial analysis'],
     'supply chain & erp systems': ['erp', 'sap', 'supply chain', 'oracle erp'],
     'hr & talent acquisition': ['hr', 'recruitment', 'talent acquisition'],
-    'operations management': ['operations', 'Six Sigma', 'lean manufacturing'],
+    'operations management': ['operations', 'six sigma', 'lean manufacturing'],
     'business analytics': ['business analysis', 'ba'],
     'business strategy': ['strategy consulting', 'go-to-market'],
 
@@ -506,9 +506,101 @@ def serialize_company_summary(company):
 
 _SYNONYM_LOOKUP = {}
 for _canonical, _aliases in SKILL_SYNONYMS.items():
-    _SYNONYM_LOOKUP[_canonical] = _canonical
+    _canon_lower = str(_canonical).lower().strip()
+    _SYNONYM_LOOKUP[_canon_lower] = _canon_lower
     for _alias in _aliases:
-        _SYNONYM_LOOKUP[_alias] = _canonical
+        _SYNONYM_LOOKUP[str(_alias).lower().strip()] = _canon_lower
+
+# Map normalized skill -> (domain_name, subcategory_name) for domain-aware partial matching
+SKILL_SUBCATEGORY_MAP = {}
+SKILL_DOMAIN_MAP = {}
+for _domain_name, _subcats in TECHNICAL_SKILL_CATEGORIES.items():
+    for _subcat_name, _skills in _subcats.items():
+        for _sk in _skills:
+            _norm_sk = _SYNONYM_LOOKUP.get(_sk.lower().strip(), _sk.lower().strip())
+            SKILL_SUBCATEGORY_MAP[_norm_sk] = (_domain_name, _subcat_name)
+            SKILL_DOMAIN_MAP[_norm_sk] = _domain_name
+
+# Curated VTU Quick-Start Career Tracks for effortless onboarding & instant demos
+CAREER_TRACK_PRESETS = [
+    {
+        'id': 'ai_data',
+        'label': 'AI & Data Science',
+        'icon': 'fas fa-brain',
+        'domain': 'Software, AI & Data',
+        'cgpa': 8.2,
+        'sgpa': 8.4,
+        'programming_languages': ['Python', 'SQL', 'JavaScript'],
+        'technical_skills': ['Machine Learning', 'Generative AI', 'Prompt Engineering', 'Data Analysis', 'APIs', 'FastAPI'],
+        'non_technical_skills': ['Problem Solving', 'Research', 'Analytical Skills', 'Communication'],
+    },
+    {
+        'id': 'fullstack',
+        'label': 'Full-Stack Software',
+        'icon': 'fas fa-code',
+        'domain': 'Software, AI & Data',
+        'cgpa': 7.8,
+        'sgpa': 8.0,
+        'programming_languages': ['Java', 'Python', 'JavaScript', 'SQL'],
+        'technical_skills': ['Web Development', 'React', 'Node.js', 'APIs', 'Spring Boot', 'SQL', 'Git'],
+        'non_technical_skills': ['Communication', 'Teamwork', 'Problem Solving', 'Agile Mindset'],
+    },
+    {
+        'id': 'cloud_cyber',
+        'label': 'Cloud & Cybersecurity',
+        'icon': 'fas fa-shield-alt',
+        'domain': 'Cloud, Security & IT',
+        'cgpa': 7.8,
+        'sgpa': 8.0,
+        'programming_languages': ['Python', 'Go', 'Shell Script', 'C++'],
+        'technical_skills': ['Cloud Computing', 'AWS', 'Docker', 'Kubernetes', 'Cybersecurity', 'Threat Detection', 'Zero-Trust Security'],
+        'non_technical_skills': ['Critical Thinking', 'Attention to Detail', 'Documentation'],
+    },
+    {
+        'id': 'embedded_vlsi',
+        'label': 'Embedded, VLSI & IoT',
+        'icon': 'fas fa-microchip',
+        'domain': 'Core Engineering, IoT & Hardware',
+        'cgpa': 7.6,
+        'sgpa': 7.8,
+        'programming_languages': ['C', 'C++', 'Embedded C', 'Verilog', 'Python'],
+        'technical_skills': ['Embedded Systems', 'IoT', 'VLSI Design', 'Verilog & VHDL', 'Microcontrollers', 'Arduino & ESP32'],
+        'non_technical_skills': ['Problem Solving', 'Technical Writing', 'Teamwork'],
+    },
+    {
+        'id': 'mech_ev',
+        'label': 'Mechanical, CAD & EV',
+        'icon': 'fas fa-cogs',
+        'domain': 'Core Engineering, IoT & Hardware',
+        'cgpa': 7.5,
+        'sgpa': 7.6,
+        'programming_languages': ['MATLAB', 'Python', 'C++'],
+        'technical_skills': ['AutoCAD', 'SolidWorks', 'ANSYS', 'CAD/Design Tools', 'EV Technology', 'Safety Compliance'],
+        'non_technical_skills': ['Safety & Compliance Mindset', 'Attention to Detail', 'Teamwork'],
+    },
+    {
+        'id': 'design_product',
+        'label': 'UI/UX & Product',
+        'icon': 'fas fa-pen-nib',
+        'domain': 'Design, Product & Business Tools',
+        'cgpa': 7.5,
+        'sgpa': 7.7,
+        'programming_languages': ['HTML/CSS', 'JavaScript'],
+        'technical_skills': ['UI/UX Design', 'Wireframing', 'Prototyping', 'Figma', 'Product Management', 'Agile/Scrum Tools'],
+        'non_technical_skills': ['Creativity', 'Design Thinking', 'Communication', 'Cross-Functional Collaboration'],
+    },
+    {
+        'id': 'finance_mba',
+        'label': 'Finance, MBA & HealthTech',
+        'icon': 'fas fa-chart-line',
+        'domain': 'Industry-Specific Skills',
+        'cgpa': 7.6,
+        'sgpa': 7.8,
+        'programming_languages': ['SQL', 'Python', 'VBA'],
+        'technical_skills': ['Financial Modeling', 'Business Analytics', 'Spreadsheets', 'Supply Chain & ERP Systems', 'FinOps'],
+        'non_technical_skills': ['Financial Acumen', 'Presentation Skills', 'Stakeholder Management'],
+    },
+]
 
 
 def normalize_skill(skill):
